@@ -7,23 +7,38 @@
 
   var KEY = 'onefit_connect_db_v1';
   var LOCS = {
-    LOC01: { code: 'LOC01', name: 'Location 1' },
-    LOC02: { code: 'LOC02', name: 'Location 2' },
-    LOC03: { code: 'LOC03', name: 'Location 3' }
+    LOC01: { code: 'LOC01', name: 'Location 1', area: 'Downtown' },
+    LOC02: { code: 'LOC02', name: 'Location 2', area: 'Central' },
+    LOC03: { code: 'LOC03', name: 'Location 3', area: 'West End' }
   };
   var LOC_KEYS = ['LOC01', 'LOC02', 'LOC03'];
   // Capacities match the dataset generator
   var CLASSES = {
-    Spin: { cap: 20, color: '#2F80ED' }, HIIT: { cap: 24, color: '#E5484D' },
-    Strength: { cap: 24, color: '#0B2E6B' }, Pilates: { cap: 28, color: '#7C5CD6' },
-    Yoga: { cap: 36, color: '#12A594' }, Zumba: { cap: 36, color: '#E08A00' }
+    Spin: { cap: 20, color: '#7C5CD6', icon: 'Spin', img: 'cls_spin.jpg', desc: 'Indoor cycling with a coach-led ride: intervals, hills and sprints on your own resistance.' },
+    HIIT: { cap: 24, color: '#E5484D', icon: 'HIIT', img: 'cls_hiit.jpg', desc: 'Short, hard intervals with rest between them. Full-body work, scaled to your level.' },
+    Strength: { cap: 24, color: '#2F6FDB', icon: 'Strength', img: 'cls_strength.jpg', desc: 'Weights and bodyweight moves for the whole body, with coaching on form.' },
+    Pilates: { cap: 28, color: '#D6409F', icon: 'Pilates', img: 'cls_pilates.jpg', desc: 'Controlled core and mobility work on the mat. Low impact, high focus.' },
+    Yoga: { cap: 36, color: '#12A594', icon: 'Yoga', img: 'cls_yoga.jpg', desc: 'Flowing postures with breath work for strength, balance and flexibility.' },
+    Cardio: { cap: 30, color: '#F59E0B', icon: 'Cardio', img: 'cls_cardio.jpg', desc: 'Treadmill, rower and bike circuits that build stamina and burn calories.' }
+  };
+  // which members (index within each location) are at risk, so every location shows a different mix
+  var KIND_PAT = {
+    LOC01: { d: [7, 19, 26], l: [13], w: [3, 11, 22, 28] },
+    LOC02: { d: [4, 8, 13, 17, 21, 25], l: [10, 27], w: [1, 6, 15, 23, 29] },
+    LOC03: { d: [5, 12, 20, 29], l: [9, 24], w: [2, 16, 26] }
+  };
+  var COSTS0 = { perClass: 7, desk: 200, fixed: 400 };   // sample-scale cost assumptions (editable in the manager Revenue tab)
+  var STAFF_SEED = {
+    LOC01: [['Dana R.', 'Instructor', 4.8, 64], ['Eli M.', 'Instructor', 4.4, 51], ['Priya S.', 'Instructor', 4.9, 70], ['Jon K.', 'Instructor', 3.7, 42], ['Tess W.', 'Instructor', 4.2, 38], ['Sam P.', 'Front desk', 4.5, 30], ['Gina F.', 'Front desk', 4.1, 26]],
+    LOC02: [['Omar H.', 'Instructor', 4.6, 58], ['Lena B.', 'Instructor', 4.7, 61], ['Chris D.', 'Instructor', 3.8, 44], ['Mia T.', 'Instructor', 4.3, 49], ['Raj P.', 'Instructor', 4.0, 36], ['Kyle B.', 'Front desk', 4.4, 28], ['Tara N.', 'Front desk', 3.9, 24]],
+    LOC03: [['Nora F.', 'Instructor', 4.9, 66], ['Ben A.', 'Instructor', 4.1, 40], ['Zoe L.', 'Instructor', 3.6, 39], ['Hugo V.', 'Instructor', 4.5, 47], ['Ana C.', 'Instructor', 4.7, 55], ['Leo M.', 'Front desk', 4.2, 27], ['Ivy S.', 'Front desk', 4.6, 31]]
   };
   var PLANS = {
     Basic: { name: 'Basic', price: 49, limit: 8, tag: 'Great for a consistent routine.', perks: ['8 classes per month', 'Book at all 3 locations', 'Waitlist access'] },
     Standard: { name: 'Standard', price: 69, limit: 0, tag: 'Best balance of flexibility and value.', perks: ['Unlimited classes', 'Book at all 3 locations', 'Waitlist priority', 'Class reminders'] },
     Premium: { name: 'Premium', price: 89, limit: 0, tag: 'More benefits for a complete fitness experience.', perks: ['Unlimited classes', 'Book at all 3 locations', 'Waitlist priority', 'Class reminders', '1 guest pass per month'] }
   };
-  var CLASS_KEYS = ['Spin', 'HIIT', 'Strength', 'Pilates', 'Yoga', 'Zumba'];
+  var CLASS_KEYS = ['Spin', 'HIIT', 'Strength', 'Pilates', 'Yoga', 'Cardio'];
   var SLOTS = { EM: '06:00', MID: '12:00', AFT: '15:30', EVE: '18:00', WKM: '09:00', WKA: '11:30' };
   var INSTR = {
     LOC01: ['Dana R.', 'Eli M.', 'Priya S.', 'Jon K.', 'Tess W.'],
@@ -61,31 +76,44 @@
   // ---------- seed ----------
   function seed() {
     var today = new Date(), todayS = ymd(today), now = today.getTime();
-    var db = { v: 2, seededOn: todayS, counter: 1000, members: [], classes: [], bookings: [], events: [],
+    var db = { v: 3, staff: [], customTypes: [], costs: { perClass: COSTS0.perClass, desk: COSTS0.desk, fixed: COSTS0.fixed }, seededOn: todayS, counter: 1000, members: [], classes: [], bookings: [], events: [],
       stats: { errorsPrevented: 0, duplicatesBlocked: 0, conflictsBlocked: 0, outreachSent: 0, waitlistPromoted: 0 },
       nodes: { 'Member App': 0, 'Staff App': 0, 'Booking API': 0, 'Shared DB': 0, 'Payment Gateway': 0, 'Churn Engine': 0, 'Manager Dashboard': 0, 'Messaging': 0 },
       lastFlow: [], inbox: [], leaves: [] };
     var rng = mulberry32(hash('onefit' + todayS));
 
     // members
-    for (var i = 0; i < 48; i++) {
+    var usedNames = { 'Aisha Khan': 1, 'Marcus Lee': 1, 'Sofia Reyes': 1 };
+    for (var i = 0; i < 90; i++) {
       var name = FIRST[i % 24] + ' ' + LAST[(i * 7 + Math.floor(i / 24) * 3) % 12];
+      while (usedNames[name]) name = FIRST[i % 24] + ' ' + LAST[(LAST.indexOf(name.split(' ')[1]) + 5) % 12];
+      usedNames[name] = 1;
       var home = LOC_KEYS[i % 3];
-      var kind = (i % 6 === 1 || i === 2) ? 'declining' : (i % 11 === 4 ? 'lapsed' : (i % 5 === 2 ? 'casual' : 'regular'));
+      var jj = Math.floor(i / 3), P = KIND_PAT[home];
+      var kind = P.d.indexOf(jj) > -1 ? 'declining' : P.l.indexOf(jj) > -1 ? 'lapsed' : P.w.indexOf(jj) > -1 ? 'wavering' : (jj % 4 === 2 ? 'casual' : 'regular');
+      if (i === 2) kind = 'declining';
       if (i === 0) kind = 'regular'; if (i === 1) kind = 'casual';
       var ri = function (a, b) { return a + Math.floor(rng() * (b - a + 1)); };
-      var m = { id: 'M' + pad3(i + 1), name: name, home: home, plan: ['Standard', 'Standard', 'Basic', 'Premium', 'Standard'][i % 5], kind: kind, outreachTs: null, remind: true, contact: (FIRST[i % 24] + '.' + LAST[(i * 7 + Math.floor(i / 24) * 3) % 12]).toLowerCase() + (i + 1) + '@email.com', joined: ymd(addDays(today, -(120 + (i * 13) % 400))) };
+      var m = { id: 'M' + pad3(i + 1), name: name, home: home, plan: ['Standard', 'Standard', 'Basic', 'Premium', 'Standard', 'Basic', 'Premium', 'Standard', 'Standard'][i % 9], kind: kind, outreachTs: null, remind: true, contact: (FIRST[i % 24] + '.' + LAST[(i * 7 + Math.floor(i / 24) * 3) % 12]).toLowerCase() + (i + 1) + '@email.com', joined: ymd(addDays(today, -(120 + (i * 13) % 400))) };
       if (i === 0) { m.name = 'Aisha Khan'; m.home = 'LOC02'; m.plan = 'Standard'; m.contact = 'aisha.khan@email.com'; }
       if (i === 1) { m.name = 'Marcus Lee'; m.home = 'LOC01'; }
       if (i === 2) { m.name = 'Sofia Reyes'; m.home = 'LOC03'; }
       if (kind === 'regular') { m.lastAgo = ri(0, 3); m.v30 = ri(8, 12); m.vPrev = ri(8, 12); m.cancel30 = ri(0, 1); m.rating = 4.5 + rng() * 0.4; }
       if (kind === 'casual') { m.lastAgo = ri(2, 9); m.v30 = ri(3, 5); m.vPrev = ri(3, 5); m.cancel30 = ri(0, 1); m.rating = 4.2 + rng() * 0.4; }
       if (kind === 'declining') { m.lastAgo = ri(12, 24); m.v30 = ri(1, 3); m.vPrev = ri(8, 10); m.cancel30 = ri(2, 4); m.rating = 3.6 + rng() * 0.6; }
+      if (kind === 'wavering') { m.lastAgo = ri(11, 15); m.v30 = ri(3, 5); m.vPrev = ri(6, 8); m.cancel30 = ri(1, 2); m.rating = 4.0 + rng() * 0.35; }
       if (kind === 'lapsed') { m.lastAgo = ri(26, 40); m.v30 = ri(0, 1); m.vPrev = ri(5, 7); m.cancel30 = ri(1, 3); m.rating = 3.8 + rng() * 0.5; }
       m.lastVisit = ymd(addDays(today, -m.lastAgo)); delete m.lastAgo;
       m.rating = Math.round(m.rating * 100) / 100; m.ratingN = 8;
       db.members.push(m);
     }
+
+    // staff (customer ratings come from member class ratings)
+    LOC_KEYS.forEach(function (l, li) {
+      STAFF_SEED[l].forEach(function (s, k) {
+        db.staff.push({ id: 'S' + pad3(db.staff.length + 1), loc: l, name: s[0], role: s[1], rating: s[2], n: s[3], since: ymd(addDays(today, -(180 + ((li * 7 + k) * 83) % 900))), coach: false });
+      });
+    });
 
     // classes for the next 7 days
     var mixSum = {}; LOC_KEYS.forEach(function (l) { mixSum[l] = MIX[l].reduce(function (a, b) { return a + b; }, 0); });
@@ -161,11 +189,19 @@
   // ---------- storage ----------
   var db = null;
   function load() {
-    try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.v === 2 && o.seededOn === ymd(new Date())) return o; } } catch (e) { }
+    try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.v === 3 && o.seededOn === ymd(new Date())) return o; } } catch (e) { }
     return null;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { } }
-  function init() { db = load(); if (!db) { db = seed(); save(); } }
+  function registerTypes() { (db.customTypes || []).forEach(function (t) { CLASSES[t.name] = { cap: t.cap, color: t.color, icon: t.icon, img: t.img, desc: t.desc, custom: true }; }); }
+  function init() {
+    db = load();
+    if (!db) {
+      var keep = null; try { var raw = JSON.parse(localStorage.getItem(KEY)); if (raw && raw.v === 3) keep = raw; } catch (e) { }
+      db = seed(); if (keep) { db.customTypes = keep.customTypes || []; db.costs = keep.costs || db.costs; }
+      registerTypes(); save();
+    } else registerTypes();
+  }
   function reload() { var o = load(); if (o) db = o; }
   init();
 
@@ -285,7 +321,7 @@
       var b = db.bookings.filter(function (x) { return x.id === bookingId; })[0]; if (!b) return res(false, 'NOT_FOUND', 'Booking not found.');
       if (b.status === 'attended') { db.stats.duplicatesBlocked++; db.stats.errorsPrevented++; log('Staff App', 'PATCH /bookings/' + b.id, 'Second check-in blocked', ['Staff App', 'Booking API'], 'warn'); save(); return res(false, 'DUPLICATE', 'Already checked in.'); }
       var m = member(b.memberId), c = cls(b.classId);
-      b.status = 'attended'; m.lastVisit = ymd(new Date()); m.v30 = (m.v30 || 0) + 1;
+      b.status = 'attended'; b.at = Date.now(); m.lastVisit = ymd(new Date()); m.v30 = (m.v30 || 0) + 1;
       var before = risk(m);
       log('Staff App', 'PATCH /bookings/' + b.id, m.name + ' checked in to ' + c.type + (b.cross ? ' (visiting from ' + LOCS[m.home].name + ')' : ''),
         ['Staff App', 'Booking API', 'Shared DB', 'Churn Engine', 'Manager Dashboard']); save();
@@ -311,6 +347,8 @@
       var b = db.bookings.filter(function (x) { return x.id === bookingId; })[0]; if (!b || b.status !== 'attended') return res(false, 'NOT_ALLOWED', 'Only attended classes can be rated.');
       var m = member(b.memberId), c = cls(b.classId);
       b.rating = stars; m.rating = Math.round(((m.rating * m.ratingN + stars) / (m.ratingN + 1)) * 100) / 100; m.ratingN++;
+      var st = (db.staff || []).filter(function (x) { return x.loc === c.loc && x.name === c.instructor; })[0];
+      if (st) { st.rating = Math.round(((st.rating * st.n + stars) / (st.n + 1)) * 100) / 100; st.n++; }
       log('Member App', 'POST /ratings', m.name + ' rated ' + c.type + ' ' + stars + ' stars', ['Member App', 'Booking API', 'Shared DB', 'Churn Engine']); save();
       return res(true, 'OK', 'Thanks for the rating.');
     },
@@ -426,12 +464,58 @@
       }
       return res(true, 'OK', 'Simulated ' + n + ' booking requests: ' + ok + ' accepted, ' + blocked + ' blocked by validation or full.');
     },
-    reset: function () { db = seed(); save(); return res(true, 'OK', 'Demo data reset.'); }
+    remind: function (ids, actor) {
+      actor = actor || 'Staff App'; var n = 0, c0 = null, late = 0;
+      (ids || []).forEach(function (id) {
+        var b = db.bookings.filter(function (x) { return x.id === id; })[0]; if (!b) return;
+        var m = member(b.memberId), c = cls(b.classId); if (!m || !c) return; c0 = c0 || c;
+        if (startOf(c) < new Date()) { late++; notify(m.id, 'We missed you today', 'You booked ' + c.type + ' at ' + LOCS[c.loc].name + ' (' + fmtTime(SLOTS[c.slot]) + ') but we did not see you. No worries, book another class whenever you are ready.', 'message'); }
+        else notify(m.id, 'Class reminder', c.type + ' at ' + LOCS[c.loc].name + ' starts at ' + fmtTime(SLOTS[c.slot]) + ' on ' + c.date + '. See you there!', 'message');
+        n++;
+      });
+      if (!n) return res(false, 'EMPTY', 'Select at least one member to remind.');
+      db.stats.remindersSent = (db.stats.remindersSent || 0) + n;
+      log(actor, 'POST /reminders', (late ? 'No-show reminder' : 'Class reminder') + ' sent to ' + n + ' member' + (n === 1 ? '' : 's') + ' for ' + c0.type + ' at ' + LOCS[c0.loc].name, [actor, 'Messaging', 'Shared DB']); save();
+      return res(true, 'OK', (late ? 'No-show reminder' : 'Reminder') + ' sent to ' + n + ' member' + (n === 1 ? '' : 's') + '. It is in their Inbox now.');
+    },
+    completeAttendance: function (classId) {
+      var c = cls(classId); if (!c) return res(false, 'NOT_FOUND', 'Class not found.');
+      if (startOf(c) > new Date()) return res(false, 'NOT_STARTED', 'This class has not started yet, so attendance cannot be closed.');
+      var pend = db.bookings.filter(function (b) { return b.classId === classId && b.status === 'booked'; });
+      pend.forEach(function (b) { b.status = 'noshow'; });
+      c.closed = true;
+      var att = classBookings(classId, ['attended']).length, ns = classBookings(classId, ['noshow']).length;
+      log('Staff App', 'PATCH /classes/' + classId, 'Attendance closed for ' + c.type + ': ' + att + ' attended, ' + ns + ' no-shows', ['Staff App', 'Booking API', 'Shared DB', 'Churn Engine', 'Manager Dashboard']); save();
+      return res(true, 'OK', 'Attendance saved for ' + c.type + ': ' + att + ' attended, ' + ns + ' no-show' + (ns === 1 ? '' : 's') + '.');
+    },
+    addClassType: function (name, cap, color, icon, img, desc, actor) {
+      actor = actor || 'Manager Dashboard'; name = String(name || '').replace(/\s+/g, ' ').trim(); cap = parseInt(cap, 10);
+      if (name.length < 3 || name.length > 20) return res(false, 'INVALID', 'Class name must be 3 to 20 characters.');
+      if (!/^[A-Za-z][A-Za-z0-9 &'-]*$/.test(name)) return res(false, 'INVALID', 'Use letters and numbers only in the class name.');
+      if (!(cap >= 6 && cap <= 60)) return res(false, 'INVALID', 'Capacity must be between 6 and 60 seats.');
+      var dup = Object.keys(CLASSES).filter(function (k) { return k.toLowerCase() === name.toLowerCase(); })[0];
+      if (dup) { db.stats.errorsPrevented++; log(actor, 'POST /class-types', 'Duplicate class type blocked: ' + dup + ' already exists', [actor, 'Booking API'], 'warn'); save(); return res(false, 'DUPLICATE', dup + ' already exists as a class type.'); }
+      var t = { name: name, cap: cap, color: color || '#2F6FDB', icon: icon || 'star', img: img || 'gym_floor.jpg', desc: String(desc || '').trim() || (name + ' class at all three locations.') };
+      db.customTypes = db.customTypes || []; db.customTypes.push(t); CLASSES[name] = { cap: t.cap, color: t.color, icon: t.icon, img: t.img, desc: t.desc, custom: true };
+      log(actor, 'POST /class-types', 'New class type created: ' + name + ' (' + cap + ' seats)', [actor, 'Booking API', 'Shared DB', 'Member App', 'Staff App']); save();
+      return res(true, 'OK', name + ' is now a class type. Schedule it below so members can book it.');
+    },
+    setCosts: function (k, v) {
+      v = parseFloat(v); if (!(v >= 0 && v <= 100000)) return res(false, 'INVALID', 'Enter a number from 0 to 100000.');
+      db.costs = db.costs || {}; db.costs[k] = v; log('Manager Dashboard', 'PATCH /costs', 'Cost assumption "' + k + '" set to $' + v, ['Manager Dashboard', 'Shared DB']); save();
+      return res(true, 'OK', 'Cost assumption updated. Profit figures recalculated.');
+    },
+    coach: function (staffId) {
+      var s = (db.staff || []).filter(function (x) { return x.id === staffId; })[0]; if (!s) return res(false, 'NOT_FOUND', 'Staff member not found.');
+      s.coach = !s.coach; log('Manager Dashboard', 'PATCH /staff/' + s.id, s.name + (s.coach ? ' flagged for coaching' : ' coaching flag removed'), ['Manager Dashboard', 'Shared DB']); save();
+      return res(true, 'OK', s.coach ? s.name + ' is flagged for coaching.' : 'Coaching flag removed for ' + s.name + '.');
+    },
+    reset: function () { var keep = { t: db.customTypes, c: db.costs }; db = seed(); db.customTypes = keep.t || []; db.costs = keep.c || db.costs; save(); return res(true, 'OK', 'Demo data reset.'); }
   };
 
   window.OF = {
     LOCS: LOCS, LOC_KEYS: LOC_KEYS, PLANS: PLANS, activeMembers: activeMembers, CLASSES: CLASSES, SLOTS: SLOTS, CONF: CONF,
-    get db() { return db; }, reload: reload, api: api, risk: risk,
+    get db() { return db; }, reload: reload, COSTS0: COSTS0, api: api, risk: risk,
     member: member, cls: cls, classBookings: classBookings, seatsTaken: seatsTaken, memberBookings: memberBookings,
     activeBooking: activeBooking, startOf: startOf, fmtTime: fmtTime, ymd: ymd, parseYmd: parseYmd, addDays: addDays, daysBetween: daysBetween
   };

@@ -3,7 +3,7 @@
   'use strict';
   var app = document.getElementById('app'), layer = document.getElementById('layer');
   var CFG = window.ONEFIT_CONFIG || {};
-  var ui = { loc: 'ALL', day: 0, type: 'ALL', sday: 0, rLevel: 'ALL', rLoc: 'ALL', sFilter: 'ALL', feed: false, modal: null, toast: null, auth: 'login', lu: '', su: { first: '', last: '', email: '', phone: '', home: '' }, plan: 'Standard', pay: { method: 'card', num: '', exp: '', cvv: '', zip: '' }, hTab: 'week', mp: '', sq: '', lr: '', mLoc: 'ALL', mDay: 0, nc: { loc: 'LOC01', day: 0, slot: 'EM', type: 'Yoga' } };
+  var ui = { loc: 'HOME', day: 0, type: 'ALL', sday: 0, rLevel: 'ALL', rLoc: 'ALL', sFilter: 'ALL', bTab: 'up', sType: 'ALL', sview: 'grid', stab: 'att', sqm: '', stLoc: 'LOC01', stF: 'ALL', cLoc: 'LOC01', cLevel: 'High', nt: { name: '', cap: 30, color: '#F97316', icon: 'Zumba', img: 'cls_spin.jpg', desc: '' }, feed: false, modal: null, toast: null, auth: 'login', lu: '', su: { first: '', last: '', email: '', phone: '', home: '' }, plan: 'Standard', pay: { method: 'card', num: '', exp: '', cvv: '', zip: '' }, hTab: 'week', mp: '', sq: '', lr: '', mLoc: 'ALL', mDay: 0, nc: { loc: 'LOC01', day: 0, slot: 'EM', type: 'Yoga', instr: '' } };
   var session = rd('of_session'), tour = rd('of_tour') || { on: false, i: 0 };
   function rd(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }
   function wr(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -20,32 +20,33 @@
 
   // ---------- navigation and shell ----------
   var NAV = {
-    member: [['home', 'Home'], ['classes', 'Book a class'], ['bookings', 'My bookings'], ['inbox', 'Inbox'], ['activity', 'My activity'], ['profile', 'Profile']],
-    staff: [['roster', 'Class roster'], ['members', 'Members']],
-    manager: [['overview', 'Overview'], ['schedule', 'Schedule'], ['risk', 'Churn risk'], ['flow', 'Data flow']]
+    member: [['home', 'Home', 'gym_lift.jpg', 'home'], ['classes', 'Book a Class', 'cls_spin.jpg', 'cal'], ['bookings', 'My Bookings', 'cls_pilates.jpg', 'check'], ['inbox', 'Inbox', 'gym_floor.jpg', 'mail'], ['activity', 'My Activity', 'cls_strength.jpg', 'trend'], ['profile', 'Profile', 'cls_yoga.jpg', 'user']],
+    staff: [['roster', 'Classes', 'cls_hiit.jpg', 'cal'], ['members', 'Members', 'gym_duo.jpg', 'users']],
+    manager: [['overview', 'Overview', 'gym_floor.jpg', 'grid'], ['revenue', 'Revenue', '', 'dollar'], ['staff', 'Staff', 'staff.jpg', 'users'], ['addclass', 'Add new class', 'cls_cardio.jpg', 'plus'], ['churn', 'Member churn', 'member.jpg', 'alert'], ['flow', 'Data flow', '', 'flow']]
   };
   var TOUR = {
     member: [
       ['member/home', 'Your membership works everywhere', 'One membership books classes at all three locations.'],
-      ['member/classes', 'Find and book a class', 'Filter by location, day and type. Seats update for everyone the moment you book. Press Book on any class.'],
-      ['member/classes', 'Try to double-book', 'Press Book on the same class again. The system blocks the duplicate booking.'],
-      ['member/bookings', 'Manage your bookings', 'Cancel, show your check-in code, and rate classes you attended. Reminders reduce no-shows.'],
+      ['member/classes', 'Find and book a class', 'Pick a location and a class type, choose a day, then press Book class. Seats update for everyone the moment you book.'],
+      ['member/classes', 'Try to double-book', 'Open the same class again and book it. The system blocks the duplicate booking.'],
+      ['member/bookings', 'Your bookings as cards', 'Each class is a card. Show your check-in code, cancel, or rate classes you attended. Reminders reduce no-shows.'],
       ['member/inbox', 'Your inbox', 'Booking confirmations, waitlist updates and messages from the front desk arrive here.'],
       ['member/activity', 'Track your progress', 'See your weekly attendance, favorite classes and which locations you have used.'],
       ['member/profile', 'Your plan and profile', 'Change your plan or home location. Open the Data feed button (bottom right) to see each API call and where the data went.']
     ],
     staff: [
-      ['staff/roster', 'One roster for your location', 'Every booking from every app lands here, including members visiting from other locations.'],
-      ['staff/roster', 'Check members in', 'Press Check in. This replaces the manual sign-in sheet and updates the member record instantly.'],
-      ['staff/roster', 'Add a walk-in', 'Pick a member in a class panel and press Add walk-in. The booking and check-in are written together.'],
+      ['staff/roster', 'One card per class', 'Each card shows how many members registered and checked in. The row above totals registrations for each class type.'],
+      ['staff/roster', 'Open a class', 'Press a card to see who attended and who did not. Check members in, add a walk-in, and send a reminder to no-shows.'],
+      ['staff/roster', 'Close attendance', 'Press Mark attendance complete when the class ends. Anyone not checked in is recorded as a no-show.'],
       ['staff/members', 'Add a new member', 'Press Add new member to sign someone up. Then use Send message on members who have not visited in a while.']
     ],
     manager: [
-      ['manager/overview', 'Live KPIs for all locations', 'Off-peak utilization, seat utilization and at-risk members are calculated from the same shared records.'],
-      ['manager/schedule', 'Manage the schedule', 'Add an off-peak class or cancel one. Members who booked it are notified automatically.'],
-      ['manager/risk', 'Catch churn early', 'The graphs show how many members are at high, medium or low risk and where. Staff send the win-back messages.'],
-      ['manager/flow', 'How the data moves', 'See the pipeline and the live event log of every API call.'],
-      ['manager/overview', 'Try the rush simulator', 'Press Simulate rush and watch utilization and the data feed change.']
+      ['manager/overview', 'Live numbers for all locations', 'See members per location, which class types get the most and the fewest bookings, and seat utilization.'],
+      ['manager/revenue', 'Revenue and profit', 'Revenue from member plans, estimated costs and profit for each location. Change a cost assumption and profit updates.'],
+      ['manager/staff', 'Staff information', 'Open a location to see its staff and how customers rate them. Plan coaching for anyone who needs support.'],
+      ['manager/addclass', 'Add a new class type', 'Create Zumba or Meditation, then schedule it. It appears in the member app and on the staff class cards.'],
+      ['manager/churn', 'Member churn by location', 'Open each location card to see how many members are at high churn risk and why.'],
+      ['manager/flow', 'How the data moves', 'See the pipeline and the live event log of every API call.']
     ]
   };
 
@@ -56,7 +57,10 @@
     if (role === 'member') { var m = OF.member(session.memberId); who = m.name; sub = 'Member · home ' + OF.LOCS[m.home].name; }
     else if (role === 'staff') { who = 'Front desk'; sub = OF.LOCS[session.loc].name + ' · ' + session.loc; }
     else { who = 'Manager'; sub = 'All 3 locations'; }
-    var nav = NAV[role].map(function (n) { return '<a href="#/' + role + '/' + n[0] + '" class="' + (n[0] === tab ? 'on' : '') + '">' + n[1] + (role === 'member' && n[0] === 'inbox' && unread(session.memberId) ? ' <span class="badge">' + unread(session.memberId) + '</span>' : '') + '</a>'; }).join('');
+    var nav = '<nav class="ctabs">' + NAV[role].map(function (n) {
+      var bd = role === 'member' && n[0] === 'inbox' && unread(session.memberId) ? '<i class="nb">' + unread(session.memberId) + '</i>' : '';
+      return '<a href="#/' + role + '/' + n[0] + '" class="ctab ' + (n[0] === tab ? 'on' : '') + '"><span class="ph g-' + n[0] + '"' + (n[2] ? ' style="background-image:url(' + n[2] + ')"' : '') + '>' + ic(n[3]) + bd + '</span><b>' + n[1] + '</b></a>';
+    }).join('') + '</nav>';
     var ev = d.events.slice(0, 40).map(function (e) {
       return '<div class="e"><span class="muted small">' + ago(e.ts) + '</span><div><code>' + esc(e.endpoint) + '</code><div class="' + (e.level === 'warn' ? 'w' : '') + '">' + esc(e.summary) + '</div>' +
         '<div class="muted small">' + e.flow.join(' → ') + '</div></div></div>';
@@ -72,7 +76,7 @@
     return '<header class="hdr"><a class="logo" href="#/landing"><i>◎</i>OneFit Connect</a><span class="pill">' + role.charAt(0).toUpperCase() + role.slice(1) + '</span><div class="sp"></div>' +
       '<div class="who"><b>' + esc(who) + '</b>' + esc(sub) + '</div>' +
       '<button class="hbtn" data-act="tour-start">Tour</button><a class="hbtn" href="#/tutorial" style="text-decoration:none">Tutorial</a><button class="hbtn" data-act="logout">Switch role</button></header>' +
-      '<nav class="nav">' + nav + '</nav><main>' + (tab === NAV[role][0][0] && role !== 'member' ? '<div class="banner" style="background-image:url(' + BANNER[role][0] + ');background-position:' + BANNER[role][1] + '"></div>' : '') + body + '</main>' +
+      nav + '<main>' + body + '</main>' +
       '<div class="foot">OneFit Connect prototype · Team 4 · Saint Louis University. Demo data is synthetic and stored only in this browser.</div>' +
       '<button class="fab" data-act="feed-toggle">Data feed<b>' + d.events.length + '</b></button>' +
       '<aside class="drawer ' + (ui.feed ? 'open' : '') + '"><header><h3>Live data feed</h3><button class="btn sec sm" data-act="feed-toggle">Close</button></header><div class="body ev">' + ev + '</div></aside>' + t;
@@ -94,10 +98,10 @@
       '<div class="marq"><div>' + mq + mq + '</div></div>' +
       '<div class="roles">' +
       '<div class="rcard rv tilt" style="--i:0"><div class="im" style="background-image:url(gym_lift.jpg);background-position:30% center"></div><span class="num">01</span><h3>Member</h3><p>Book classes, track your streak and goals, join and pick a plan.</p><button class="btn" data-act="go-login">Member login</button><button class="btn sec" data-act="go-signup">Create an account</button></div>' +
-      '<div class="rcard rv tilt" style="--i:1"><div class="im" style="background-image:url(gym_racks.jpg)"></div><span class="num">02</span><h3>Front desk</h3><p>Check members in with one tap, add members, send win-back messages.</p><select id="loginLoc">' + lopts + '</select><button class="btn" data-act="login-staff">Enter as staff</button></div>' +
-      '<div class="rcard rv tilt" style="--i:2"><div class="im" style="background-image:url(gym_floor.jpg);background-position:70% center"></div><span class="num">03</span><h3>Manager</h3><p>See utilization and churn risk across all three locations in one view.</p><button class="btn" data-act="login-manager">Enter as manager</button></div></div>' +
+      '<div class="rcard rv tilt" style="--i:1"><div class="im" style="background-image:url(gym_racks.jpg)"></div><span class="num">02</span><h3>Front desk</h3><p>See every class as a card, check members in, and remind no-shows with one tap.</p><select id="loginLoc">' + lopts + '</select><button class="btn" data-act="login-staff">Enter as staff</button></div>' +
+      '<div class="rcard rv tilt" style="--i:2"><div class="im" style="background-image:url(gym_floor.jpg);background-position:70% center"></div><span class="num">03</span><h3>Manager</h3><p>See revenue, staff ratings, class popularity and churn risk for all three locations.</p><button class="btn" data-act="login-manager">Enter as manager</button></div></div>' +
       '<div class="locs3">' + OF.LOC_KEYS.map(function (l, i) { return '<div class="l rv" style="--i:' + i + '"><b>0' + (i + 1) + '</b><div><div style="font-weight:700">' + OF.LOCS[l].name + '</div><span>' + l + ' · same membership, same app</span></div></div>'; }).join('') + '</div></main>' +
-      '<div class="foot">Team 4: Sree Kavya, Siddhartha, Surya Sundar, Krishna Vamsi · Saint Louis University, Information Systems.</div>';
+      '<div class="foot">Team 4: Sree Kavya, Siddhartha, Surya Sunder, Krishna Vamsi · Saint Louis University, Information Systems.</div>';
   }
   function tourCardLanding() { return ''; }
 
@@ -108,14 +112,14 @@
       '<div class="card"><h3>Quick demo path</h3><ol class="steps">' +
       '<li><b>Member:</b> press <i>Member login</i> and enter the username <b>M001</b> (Aisha Khan, no password needed). Or press <i>Create an account</i>, choose a plan and pay with the demo card to join as a new member. Then open <i>Book a class</i>, filter to another location and press <b>Book</b>.</li>' +
       '<li><b>Member:</b> press <b>Book</b> on the same class again. The duplicate booking is blocked.</li>' +
-      '<li><b>Staff:</b> switch role, enter as staff for the class location. The new booking is on the roster. Press <b>Check in</b>.</li>' +
+      '<li><b>Staff:</b> switch role, enter as staff for the class location. Open the class card to see the new booking, then press <b>Check in</b>.</li>' +
       '<li><b>Staff:</b> open <i>Members</i>, press <b>Add new member</b>, then press <b>Send message</b> on a member who has not visited in a while.</li>' +
-      '<li><b>Manager:</b> switch role, open <i>Overview</i> to see off-peak utilization and the live KPIs, then <i>Churn risk</i> to see the graphs.</li>' +
+      '<li><b>Manager:</b> switch role, open <i>Overview</i> for members per location and the most and fewest booked classes, then <i>Revenue</i>, <i>Staff</i>, <i>Add new class</i> (create Zumba or Meditation) and <i>Member churn</i>.</li>' +
       '<li><b>Anyone:</b> press <b>Data feed</b> (bottom right) or open <i>Data flow</i> to see each API call and where the data went.</li></ol></div>' +
       '<div class="grid g3" style="margin-top:14px">' +
-      '<div class="card"><h3>Member screens</h3><p class="small muted" style="margin:0">Home: weekly progress, recommended classes and your plan. Book a class: filters, live seats, book or waitlist. My bookings: cancel, check-in code, ratings. Inbox: confirmations and messages from staff. My activity and Profile: history, plan, home location and cancelling a membership. Class Details has Add to calendar.</p></div>' +
-      '<div class="card"><h3>Staff screens</h3><p class="small muted" style="margin:0">Class roster: check in, mark no-show, add walk-ins. Members: search, view a member profile, add a new member, reactivate a cancelled one, and send SMS or email to members who stopped coming (it arrives in the member Inbox).</p></div>' +
-      '<div class="card"><h3>Manager screens</h3><p class="small muted" style="margin:0">Overview KPIs with CSV exports, Schedule (add or cancel classes), churn-risk graphs with cancellation reasons by level and location, and the data-flow pipeline with event log.</p></div></div>' +
+      '<div class="card"><h3>Member screens</h3><p class="small muted" style="margin:0">Home: weekly progress, recommended classes and your plan. Book a Class: pick a location and class type, live seats, book or waitlist. My Bookings: class cards with cancel, check-in code and ratings. Inbox: confirmations and messages from staff. My activity and Profile: history, plan, home location and cancelling a membership. Class Details has Add to calendar.</p></div>' +
+      '<div class="card"><h3>Staff screens</h3><p class="small muted" style="margin:0">Classes: a card for every class with registered and checked-in counts. Open one to check members in, add walk-ins, see no-shows, send reminders and mark attendance complete. Members: search, view a member profile, add a new member, reactivate a cancelled one, and send SMS or email to members who stopped coming (it arrives in the member Inbox).</p></div>' +
+      '<div class="card"><h3>Manager screens</h3><p class="small muted" style="margin:0">Overview (members per location, most and fewest booked classes), Revenue and profit by location, Staff information with customer ratings, Add new class (new class types and scheduling), Member churn by location, and the data-flow pipeline with event log.</p></div></div>' +
       '<div class="card" style="margin-top:14px"><h3>Data integration logic</h3><div class="tablewrap"><table><tr><th>Step</th><th>What happens</th><th>Where you see it</th></tr>' +
       '<tr><td><b>Entered</b></td><td>New members and plan payments, bookings, cancellations, check-ins, ratings, win-back messages</td><td>Member and staff screens</td></tr>' +
       '<tr><td><b>Validated</b></td><td>Duplicate, time-conflict and full-class rules run in the Booking API before anything is saved</td><td>Warning messages when a booking is blocked</td></tr>' +
@@ -132,7 +136,11 @@
   function ic(n) {
     var P = { cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>', check: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 14l3 3 5-6M8 3v4M16 3v4"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
       pin: '<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
-      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 21l5-3 5 3-1.5-6.5"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', phone: '<path d="M6 3h4l2 5-2.5 1.5a11 11 0 005 5L16 12l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 013-2z"/>' };
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 21l5-3 5 3-1.5-6.5"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', phone: '<path d="M6 3h4l2 5-2.5 1.5a11 11 0 005 5L16 12l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 013-2z"/>',
+      home: '<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+      list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', dollar: '<path d="M12 2v20M17 6.5C16 5 14.5 4.5 12 4.5c-3 0-5 1.4-5 3.5s2 3 5 3.5 5 1.4 5 3.5-2 3.5-5 3.5c-2.5 0-4.2-.7-5.2-2.2"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>', alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', flow: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/>',
+      bell: '<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 010 7M22 20c0-3-2-4.8-4.5-5.3"/>' };
     return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + P[n] + '</svg>';
   }
   function planOf(m) { return OF.PLANS[m.plan] || OF.PLANS.Standard; }
@@ -170,11 +178,41 @@
       .map(function (c) { return { c: c, sc: (c.type === fav ? 2 : 0) + (c.loc === m.home ? 1 : 0) }; })
       .sort(function (a, z) { return z.sc - a.sc || OF.startOf(a.c) - OF.startOf(z.c); }).slice(0, 3).map(function (x) { return x.c; });
   }
-  function clsImg(t) { return 'cls_' + t.toLowerCase() + '.jpg'; }
   function usedThisMonth(m) {
     var ym = OF.ymd(new Date()).slice(0, 7); return DB().bookings.filter(function (x) { var o = OF.cls(x.classId); return x.memberId === m.id && OF.CONF.indexOf(x.status) > -1 && o && o.date.slice(0, 7) === ym; }).length;
   }
   function planLine(m) { var p = planOf(m); return p.limit ? usedThisMonth(m) + ' of ' + p.limit + ' classes used this month' : 'Unlimited classes'; }
+
+  // ---------- shared visual helpers ----------
+  var TI = {
+    HIIT: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    Spin: '<circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9l3 8H6M8 6h3M15 5h3"/>',
+    Yoga: '<circle cx="12" cy="5" r="2"/><path d="M12 8v6M12 11c-3 .5-5 2-6 4M12 11c3 .5 5 2 6 4M5 20c4-3 10-3 14 0"/>',
+    Cardio: '<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',
+    Strength: '<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',
+    Pilates: '<circle cx="12" cy="10" r="6"/><circle cx="12" cy="10" r="3.2"/><path d="M4 20h16"/>',
+    Zumba: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+    Meditation: '<path d="M12 4c2 2 3 4 3 6s-1 4-3 5c-2-1-3-3-3-5s1-4 3-6zM4 10c3 0 6 2 8 5M20 10c-3 0-6 2-8 5M6 19c3 1 9 1 12 0"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+  };
+  function tIcon(k, c) { return '<svg class="' + (c || 'ti') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + (TI[k] || TI.star) + '</svg>'; }
+  function typeKey(t) { var T = OF.CLASSES[t]; return T && T.icon && TI[T.icon] ? T.icon : (TI[t] ? t : 'star'); }
+  function clsImg(t) { var T = OF.CLASSES[t]; return (T && T.img) || 'gym_floor.jpg'; }
+  function typeCol(t) { return (OF.CLASSES[t] || {}).color || '#2F6FDB'; }
+  function tileIc(t) { return '<span class="tic" style="--c:' + typeCol(t) + '">' + tIcon(typeKey(t)) + '</span>'; }
+  function cover(t, cl) { return '<div class="' + (cl || 'cv') + '" style="background-image:url(' + clsImg(t) + ')"></div>'; }
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function endT(c) { var e = new Date(OF.startOf(c).getTime() + MINS * 60000); return OF.fmtTime(p2(e.getHours()) + ':' + p2(e.getMinutes())); }
+  function rangeT(c) { return tm(c) + ' to ' + endT(c); }
+  function clock(d) { return OF.fmtTime(p2(d.getHours()) + ':' + p2(d.getMinutes())); }
+  function longDay(c) { var di = OF.daysBetween(new Date(), OF.parseYmd(c.date)), d = OF.parseYmd(c.date); return (di === 0 ? 'Today' : di === 1 ? 'Tomorrow' : DAYS[d.getDay()]) + ', ' + MON[d.getMonth()] + ' ' + d.getDate(); }
+  function initials(n) { return n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase(); }
+  function avatar(n) { return '<span class="av" style="--h:' + (hashS(n) % 360) + '">' + initials(n) + '</span>'; }
+  function stars(r) { var f = Math.round(r), s = ''; for (var i = 1; i <= 5; i++) s += '<i class="' + (i <= f ? 'on' : '') + '">&#9733;</i>'; return '<span class="starline">' + s + '</span>'; }
+  function money(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : (/s$/.test(w) ? 'es' : 's')); }
+  function kp2(icon, col, v, l) { return '<div class="card ov ' + col + '">' + ic(icon) + '<div><div class="v">' + v + '</div><div class="l">' + l + '</div></div></div>'; }
+
 
   // ---------- member ----------
   function memberHome() {
@@ -250,7 +288,7 @@
     ['HIIT', 'Short, hard intervals', '<path d="M37 5 17 36h13l-4 23 21-32H33z"/>'],
     ['Spin', 'Cardio on the bike', '<circle cx="15" cy="43" r="10"/><circle cx="49" cy="43" r="10"/><path d="M15 43 28 22h14l7 21M28 22l8 21H15M23 15h9M41 12h7"/>'],
     ['Strength', 'Weights and power', '<rect x="5" y="25" width="7" height="14" rx="2"/><rect x="12" y="19" width="7" height="26" rx="2"/><rect x="45" y="19" width="7" height="26" rx="2"/><rect x="52" y="25" width="7" height="14" rx="2"/><path d="M19 32h26"/>'],
-    ['Zumba', 'Dance fitness', '<path d="M26 46V14l24-5v32"/><circle cx="19" cy="46" r="7"/><circle cx="43" cy="41" r="7"/><path d="M26 24l24-5"/>']
+    ['Cardio', 'Stamina and heart', '<path d="M32 54S10 41 10 25a12 12 0 0122-6.5A12 12 0 0154 25c0 16-22 29-22 29z"/>']
   ];
   function wkSvg(p, cls) { return '<svg class="' + (cls || 'wk') + '" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
   function catPanels() {
@@ -304,7 +342,7 @@
       var p = OF.PLANS[k];
       return '<div class="plan ' + (k === ui.plan ? 'sel' : '') + '" data-act="plan-pick" data-v="' + k + '">' + (k === 'Standard' ? '<em>Most Popular</em>' : '') + '<span class="radio"></span><h3>' + p.name + '</h3><p class="muted small">' + p.tag + '</p><div class="price">$' + p.price + '<small> / month</small></div><ul>' + p.perks.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>';
     }).join('');
-    var tiles = ['HIIT', 'Yoga', 'Zumba', 'Spin', 'Pilates', 'Strength'].map(function (t) { return '<div class="tile"><img src="' + clsImg(t) + '" alt=""><span>' + t + '</span></div>'; }).join('');
+    var tiles = ['HIIT', 'Yoga', 'Cardio', 'Spin', 'Pilates', 'Strength'].map(function (t) { return '<div class="tile"><img src="' + clsImg(t) + '" alt=""><span>' + t + '</span></div>'; }).join('');
     var card = pay.method === 'card' ? '<label class="lbl">Card number <b class="req">*</b></label><div class="inp"><input type="text" data-pay="num" value="' + esc(pay.num) + '" placeholder="4242 4242 4242 4242" autocomplete="off" inputmode="numeric"></div>' +
       '<div class="three"><div><label class="lbl">Expiration date <b class="req">*</b></label><div class="inp"><input type="text" data-pay="exp" value="' + esc(pay.exp) + '" placeholder="MM / YY" autocomplete="off"></div></div><div><label class="lbl">CVV <b class="req">*</b></label><div class="inp"><input type="text" data-pay="cvv" value="' + esc(pay.cvv) + '" placeholder="123" autocomplete="off" inputmode="numeric"></div></div><div><label class="lbl">Billing ZIP <b class="req">*</b></label><div class="inp"><input type="text" data-pay="zip" value="' + esc(pay.zip) + '" placeholder="63103" autocomplete="off" inputmode="numeric"></div></div></div>' +
       '<div class="note">Prototype only: no real payment is processed. Use any test numbers, for example 4242 4242 4242 4242, 12 / 30, 123.</div>' : '<div class="note">Prototype only: ' + (pay.method === 'paypal' ? 'PayPal' : 'Apple Pay') + ' is simulated, so no sign-in or card details are needed.</div>';
@@ -331,13 +369,12 @@
     var st = OF.startOf(c), en = new Date(st.getTime() + MINS * 60000);
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//OneFit Connect//EN', 'BEGIN:VEVENT', 'UID:' + c.id + '@onefit-connect', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(st), 'DTEND:' + f(en), 'SUMMARY:' + c.type + ' at OneFit ' + OF.LOCS[c.loc].name, 'LOCATION:OneFit Connect ' + OF.LOCS[c.loc].name, 'DESCRIPTION:Instructor ' + c.instructor, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   }
-  var DESC = { Spin: 'Indoor cycling with a coach-led ride: intervals, hills and sprints on your own resistance.', HIIT: 'Short, hard intervals with rest between them. Full-body work, scaled to your level.', Strength: 'Weights and bodyweight moves for the whole body, with coaching on form.', Pilates: 'Controlled core and mobility work on the mat. Low impact, high focus.', Yoga: 'Flowing postures with breath work for strength, balance and flexibility.', Zumba: 'Dance-based cardio to upbeat music. No dance experience needed.' };
   function classModal(cid) {
     var c = OF.cls(cid); if (!c) return; var m = OF.member(session.memberId), now = new Date(), taken = OF.seatsTaken(cid), left = c.cap - taken, mine = OF.activeBooking(m.id, cid), started = OF.startOf(c) < now;
     var peak = (c.slot === 'EM' || c.slot === 'EVE');
     var act = mine && mine.status === 'waitlist' ? '<span class="chip amber">On waitlist</span>' : mine ? '<button class="btn danger" data-act="cancel" data-b="' + mine.id + '">Cancel booking</button>' : started ? '<button class="btn" disabled>Started</button>' : left <= 0 ? '<button class="btn warn" data-act="waitlist" data-c="' + c.id + '">Join waitlist</button>' : '<button class="btn" data-act="book" data-c="' + c.id + '">Book this class</button>';
     ui.modal = '<div class="overlay"><div class="modal"><div class="row"><img src="' + clsImg(c.type) + '" alt="" style="width:84px;height:84px;border-radius:12px;object-fit:cover"><div><h3>' + c.type + '</h3><div class="muted small">' + dayLabel(OF.daysBetween(now, OF.parseYmd(c.date))) + ' · ' + tm(c) + ' · ' + MINS + ' min</div><div style="margin-top:4px"><span class="chip gray">' + OF.LOCS[c.loc].name + '</span> <span class="chip ' + (peak ? 'amber' : 'green') + '">' + (peak ? 'Peak time' : 'Off-peak') + '</span>' + (m.home !== c.loc ? ' <span class="chip blue">Cross-location</span>' : '') + '</div></div></div>' +
-      '<p class="small" style="margin:12px 0 6px">' + DESC[c.type] + '</p><table><tr><td class="muted small">Instructor</td><td><b>' + esc(c.instructor) + '</b></td></tr><tr><td class="muted small">Seats</td><td><b>' + (left <= 0 ? 'Full' : left + ' of ' + c.cap + ' left') + '</b></td></tr>' + (mine ? '<tr><td class="muted small">Your status</td><td><b>' + (mine.status === 'waitlist' ? 'Waitlist' : 'Booked') + '</b></td></tr>' : '') + '</table>' +
+      '<p class="small" style="margin:12px 0 6px">' + esc(OF.CLASSES[c.type].desc || '') + '</p><table><tr><td class="muted small">Instructor</td><td><b>' + esc(c.instructor) + '</b></td></tr><tr><td class="muted small">Seats</td><td><b>' + (left <= 0 ? 'Full' : left + ' of ' + c.cap + ' left') + '</b></td></tr>' + (mine ? '<tr><td class="muted small">Your status</td><td><b>' + (mine.status === 'waitlist' ? 'Waitlist' : 'Booked') + '</b></td></tr>' : '') + '</table>' +
       '<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn sec" data-act="close">Close</button><button class="btn sec" data-act="ics" data-c="' + c.id + '">Add to calendar</button>' + act + '</div></div></div>';
     render();
   }
@@ -355,46 +392,64 @@
 
   function memberClasses() {
     var m = OF.member(session.memberId), now = new Date(), dstr = OF.ymd(OF.addDays(now, ui.day));
-    var list = DB().classes.filter(function (c) { return c.date === dstr && (ui.loc === 'ALL' || c.loc === ui.loc) && (ui.type === 'ALL' || c.type === ui.type); });
-    var locs = [['ALL', 'All locations']].concat(OF.LOC_KEYS.map(function (l) { return [l, OF.LOCS[l].name]; }));
-    var days = []; for (var i = 0; i < 7; i++) days.push([i, dayLabel(i)]);
-    var types = '<select data-act="type" style="width:auto"><option value="ALL">All class types</option>' + Object.keys(OF.CLASSES).map(function (t) { return '<option ' + (ui.type === t ? 'selected' : '') + '>' + t + '</option>'; }).join('') + '</select>';
-    var cards = list.map(function (c) {
-      var taken = OF.seatsTaken(c.id), left = c.cap - taken, pct = Math.round(taken / c.cap * 100), mine = OF.activeBooking(m.id, c.id), started = OF.startOf(c) < now, cross = m.home !== c.loc;
-      var act;
+    var sl = OF.LOCS[ui.loc] ? ui.loc : m.home;
+    var allDay = DB().classes.filter(function (c) { return c.date === dstr; });
+    var list = allDay.filter(function (c) { return c.loc === sl && (ui.type === 'ALL' || c.type === ui.type); });
+    var dword = ui.day === 0 ? 'today' : ui.day === 1 ? 'tomorrow' : dayLabel(ui.day);
+    var locCards = OF.LOC_KEYS.map(function (l) {
+      var n = allDay.filter(function (c) { return c.loc === l; }).length;
+      return '<button class="lp ' + (l === sl ? 'on' : '') + '" data-act="loc" data-v="' + l + '"><span class="pin">' + ic('pin') + '</span><span class="lt"><b>' + OF.LOCS[l].name + (l === m.home ? ' <em>Home</em>' : '') + '</b><small>' + OF.LOCS[l].area + ' &middot; ' + plural(n, 'class') + ' ' + dword + '</small></span>' + (l === sl ? '<i class="tick">&#10003;</i>' : '') + '</button>';
+    }).join('');
+    var types = ['ALL'].concat(Object.keys(OF.CLASSES));
+    var tiles = types.map(function (t) {
+      return '<button class="tp ' + (ui.type === t ? 'on' : '') + '" data-act="type" data-v="' + t + '">' + (t === 'ALL' ? '<span class="tic" style="--c:#2F6FDB">' + ic('grid') + '</span>' : tileIc(t)) + '<b>' + (t === 'ALL' ? 'All' : t) + '</b></button>';
+    }).join('');
+    var dopts = ''; for (var i = 0; i < 7; i++) { var dd = OF.addDays(now, i); dopts += '<option value="' + i + '"' + (i === ui.day ? ' selected' : '') + '>' + (i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAYS[dd.getDay()]) + ', ' + MON[dd.getMonth()] + ' ' + dd.getDate() + '</option>'; }
+    var rows = list.map(function (c) {
+      var taken = OF.seatsTaken(c.id), left = c.cap - taken, pct = Math.round(taken / c.cap * 100), mine = OF.activeBooking(m.id, c.id), started = OF.startOf(c) < now, cross = m.home !== c.loc, act;
       if (mine && mine.status === 'waitlist') act = '<span class="chip amber">On waitlist</span>';
-      else if (mine) act = '<span class="chip green">Booked ✓</span> <button class="btn sec sm" data-act="book" data-c="' + c.id + '">Book again</button>';
+      else if (mine) act = '<span class="chip green">Booked &#10003;</span>';
       else if (started) act = '<button class="btn sm" disabled>Started</button>';
-      else if (left <= 0) act = '<button class="btn warn sm" data-act="waitlist" data-c="' + c.id + '">Join waitlist</button>';
-      else act = '<button class="btn" data-act="book" data-c="' + c.id + '">Book</button>';
-      act = '<button class="btn sec sm" data-act="cdetail" data-c="' + c.id + '">Details</button> ' + act;
-      return '<div class="card cls"><div class="time">' + tm(c) + '<small>' + c.slot + '</small></div><div><h4><span class="dot" style="background:' + OF.CLASSES[c.type].color + '"></span>' + c.type +
-        ' <span class="chip gray">' + OF.LOCS[c.loc].name + '</span>' + (cross ? ' <span class="chip blue">Cross-location</span>' : '') + '</h4><div class="muted small">with ' + esc(c.instructor) + ' · ' +
-        (left <= 0 ? 'Full' : left + ' of ' + c.cap + ' seats left') + '</div><div class="bar ' + (pct >= 100 ? 'full' : pct >= 80 ? 'mid' : '') + '"><i style="width:' + Math.min(100, pct) + '%"></i></div></div><div class="act">' + act + '</div></div>';
-    }).join('') || '<div class="card muted">No classes match these filters.</div>';
-    return pagehead('Find a class', 'Book any class at any of the three locations. Seats are shared live with staff and managers.') +
-      '<div class="card flat" style="margin-bottom:14px"><div class="grid" style="gap:10px"><div>' + seg('loc', locs, ui.loc) + '</div><div>' + seg('day', days, ui.day) + '</div><div>' + types + '</div></div></div><div class="list">' + cards + '</div>';
+      else if (left <= 0) act = '<button class="btn warn" data-act="waitlist" data-c="' + c.id + '">Join waitlist</button>';
+      else act = '<button class="btn" data-act="book" data-c="' + c.id + '">Book class</button>';
+      return '<article class="crow" data-act="cdetail" data-c="' + c.id + '">' + cover(c.type, 'cv') + '<div class="cbody"><h4>' + c.type + ' <span class="chip gray">' + OF.LOCS[c.loc].name + '</span>' + (cross ? ' <span class="chip blue">Cross-location</span>' : '') + '</h4>' +
+        '<div class="cmeta"><span>' + ic('clock') + rangeT(c) + '</span><span>' + ic('user') + esc(c.instructor) + '</span><span class="chip ' + ((c.slot === 'EM' || c.slot === 'EVE') ? 'amber' : 'green') + '">' + ((c.slot === 'EM' || c.slot === 'EVE') ? 'Peak' : 'Off-peak') + '</span></div></div>' +
+        '<div class="seat"><b>' + (left <= 0 ? 'Full' : left + ' / ' + c.cap) + '</b><small>' + (left <= 0 ? 'class is full' : 'seats left') + '</small><div class="bar ' + (pct >= 100 ? 'full' : pct >= 80 ? 'mid' : '') + '"><i style="width:' + Math.min(100, pct) + '%"></i></div></div><div class="cact">' + act + '</div></article>';
+    }).join('') || '<div class="empty">' + ic('cal') + '<b>No classes match</b><span>Try another day, location or class type.</span></div>';
+    return pagehead('Book a Class', 'Choose your location, class type and a time that works for you.') +
+      '<div class="bk"><aside class="card bkside"><h3><i class="num">1</i> Select location</h3><div class="lps">' + locCards + '</div><h3 style="margin-top:20px"><i class="num">2</i> Select class type</h3><div class="tps">' + tiles + '</div></aside>' +
+      '<section class="card bkmain"><div class="row between"><h3>' + ic('pin') + ' Available classes at ' + OF.LOCS[sl].name + '</h3><div class="dsel">' + ic('cal') + '<select data-act="dayp">' + dopts + '</select></div></div>' +
+      (ui.type !== 'ALL' ? '<h4 class="grp">' + tileIc(ui.type) + ui.type + ' classes</h4>' : '') + '<div class="list">' + rows + '</div></section></div>';
   }
 
   function memberBookings() {
-    var m = OF.member(session.memberId), now = new Date(), all = OF.memberBookings(m.id).map(function (b) { return { b: b, c: OF.cls(b.classId) }; }).filter(function (x) { return x.c; });
+    var m = OF.member(session.memberId), now = new Date(), all = DB().bookings.filter(function (b) { return b.memberId === m.id; }).map(function (b) { return { b: b, c: OF.cls(b.classId) }; }).filter(function (x) { return x.c; });
     var up = all.filter(function (x) { return (x.b.status === 'booked' || x.b.status === 'waitlist') && OF.startOf(x.c) >= now; }).sort(function (a, z) { return OF.startOf(a.c) - OF.startOf(z.c); });
     var done = all.filter(function (x) { return x.b.status === 'attended'; }).sort(function (a, z) { return OF.startOf(z.c) - OF.startOf(a.c); });
-    function line(x) { return '<div><b>' + x.c.type + '</b> with ' + esc(x.c.instructor) + '<div class="muted small">' + dayLabel(OF.daysBetween(now, OF.parseYmd(x.c.date))) + ' · ' + tm(x.c) + ' · ' + OF.LOCS[x.c.loc].name + (x.b.cross ? ' · <span class="chip blue">Cross-location</span>' : '') + '</div></div>'; }
-    var upH = up.map(function (x) {
-      return '<tr><td>' + line(x) + '</td><td>' + (x.b.status === 'waitlist' ? '<span class="chip amber">Waitlist</span>' : '<span class="chip green">Booked</span>') + '</td><td class="right">' +
-        (x.b.status === 'booked' ? '<button class="btn sec sm" data-act="code" data-b="' + x.b.id + '">Check-in code</button> <button class="btn sec sm" data-act="ics" data-c="' + x.c.id + '">Add to calendar</button> ' : '') + '<button class="btn sec sm" data-act="cdetail" data-c="' + x.c.id + '">Details</button> ' + '<button class="btn danger sm" data-act="cancel" data-b="' + x.b.id + '">Cancel</button></td></tr>';
-    }).join('') || '<tr><td colspan="3" class="muted">No upcoming bookings.</td></tr>';
-    var doneH = done.slice(0, 6).map(function (x) {
-      var st = '<span class="stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-act="rate" data-b="' + x.b.id + '" data-v="' + n + '" class="' + (x.b.rating && n <= x.b.rating ? 'on' : '') + '">★</button>'; }).join('') + '</span>';
-      return '<tr><td>' + line(x) + '</td><td>' + (x.b.rating ? 'You rated ' + x.b.rating : 'Rate this class') + '</td><td class="right">' + st + '</td></tr>';
-    }).join('') || '<tr><td colspan="3" class="muted">Attended classes appear here so you can rate them.</td></tr>';
-    return pagehead('My bookings', 'Cancel, show your check-in code, and rate classes you attended.') +
-      '<div class="card"><h3>Upcoming</h3><div class="tablewrap"><table>' + upH + '</table></div></div>' +
-      '<div class="card" style="margin-top:14px"><h3>Attended</h3><div class="tablewrap"><table>' + doneH + '</table></div></div>' +
-      '<div class="card" style="margin-top:14px"><div class="row between"><div><h3>Class reminders</h3><div class="muted small">SMS and push reminders before each class help reduce no-shows.</div></div>' +
+    var can = all.filter(function (x) { return x.b.status === 'cancelled'; }).sort(function (a, z) { return OF.startOf(z.c) - OF.startOf(a.c); });
+    var tab = ui.bTab, items = tab === 'done' ? done : tab === 'can' ? can : up;
+    function card(x) {
+      var c = x.c, b = x.b, tag, acts;
+      if (tab === 'up') {
+        tag = b.status === 'waitlist' ? '<span class="tag amber">Waitlist</span>' : '<span class="tag green">Booked</span>';
+        acts = (b.status === 'booked' ? '<button class="btn sm" data-act="code" data-b="' + b.id + '">Check-in code</button><button class="btn sec sm" data-act="ics" data-c="' + c.id + '">Add to calendar</button>' : '') + '<button class="btn sec sm" data-act="cdetail" data-c="' + c.id + '">Details</button><button class="btn danger sm" data-act="cancel" data-b="' + b.id + '">Cancel</button>';
+      } else if (tab === 'done') {
+        tag = '<span class="tag green">Attended</span>';
+        acts = '<div class="rate"><small>' + (b.rating ? 'You rated ' + b.rating + ' of 5' : 'Rate this class') + '</small><span class="stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-act="rate" data-b="' + b.id + '" data-v="' + n + '" class="' + (b.rating && n <= b.rating ? 'on' : '') + '">&#9733;</button>'; }).join('') + '</span></div>';
+      } else {
+        tag = '<span class="tag gray">Cancelled</span>';
+        acts = '<button class="btn sec sm" data-act="cdetail" data-c="' + c.id + '">View class</button>';
+      }
+      return '<article class="bcard"><div class="bimg" style="background-image:url(' + clsImg(c.type) + ')">' + tag + tileIc(c.type) + '</div><div class="bbody"><h4>' + c.type + '</h4><div class="bl">' + ic('cal') + longDay(c) + '</div><div class="bl">' + ic('clock') + rangeT(c) + '</div><div class="bl">' + ic('pin') + OF.LOCS[c.loc].name + ' &middot; ' + OF.LOCS[c.loc].area + (b.cross ? ' <span class="chip blue">Cross-location</span>' : '') + '</div><div class="bl">' + ic('user') + 'with ' + esc(c.instructor) + '</div><div class="bact">' + acts + '</div></div></article>';
+    }
+    var empty = tab === 'up' ? '<div class="empty">' + ic('cal') + '<b>No upcoming bookings</b><span>Pick a class and it will appear here as a card.</span><a class="btn" href="#/member/classes" style="text-decoration:none">Book a class</a></div>' : tab === 'done' ? '<div class="empty">' + ic('check') + '<b>No attended classes yet</b><span>Classes you attend appear here so you can rate them.</span></div>' : '<div class="empty">' + ic('check') + '<b>No cancelled bookings</b></div>';
+    return pagehead('My Bookings', 'Your classes as cards: show a check-in code, cancel, or rate a class you attended.') +
+      '<div class="row between" style="margin-bottom:14px">' + seg('bTab', [['up', 'Upcoming (' + up.length + ')'], ['done', 'Attended (' + done.length + ')'], ['can', 'Cancelled (' + can.length + ')']], tab) + '<a class="btn" href="#/member/classes" style="text-decoration:none">+ Book a class</a></div>' +
+      '<div class="bgrid">' + (items.slice(0, 18).map(card).join('') || empty) + '</div>' +
+      '<div class="card" style="margin-top:16px"><div class="row between"><div><h3>Class reminders</h3><div class="muted small">SMS and push reminders before each class help reduce no-shows.</div></div>' +
       '<button class="btn ' + (m.remind ? '' : 'sec') + '" data-act="remind">' + (m.remind ? 'Reminders on' : 'Reminders off') + '</button></div></div>';
   }
+
   function codeSvg(id) {
     var h = 2166136261; for (var i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); } h >>>= 0;
     var cells = '', n = 11, s = 14;
@@ -407,31 +462,72 @@
   }
 
   // ---------- staff ----------
-  function staffRoster() {
-    var d = DB(), dstr = OF.ymd(OF.addDays(new Date(), ui.sday)), loc = session.loc;
-    var cl = d.classes.filter(function (c) { return c.date === dstr && c.loc === loc; });
-    var allB = []; cl.forEach(function (c) { allB = allB.concat(OF.classBookings(c.id, OF.CONF)); });
-    var checked = allB.filter(function (b) { return b.status === 'attended'; }).length, guests = allB.filter(function (b) { return b.cross; }).length;
-    var days = [[0, 'Today'], [1, 'Tomorrow'], [2, dayLabel(2)]];
-    var panels = cl.map(function (c) {
-      var bs = OF.classBookings(c.id, OF.CONF).map(function (b) { return { b: b, m: OF.member(b.memberId) }; }).sort(function (a, z) { return a.m.name < z.m.name ? -1 : 1; });
-      var wl = OF.classBookings(c.id, ['waitlist']).length, inClass = {}; bs.forEach(function (x) { inClass[x.m.id] = 1; });
-      var rows = bs.map(function (x) {
-        var st = x.b.status === 'attended' ? '<span class="chip green">Checked in</span>' : x.b.status === 'noshow' ? '<span class="chip red">No-show</span>' : '<span class="chip gray">Booked</span>';
-        var act = x.b.status === 'attended' ? '' : '<button class="btn sm" data-act="checkin" data-b="' + x.b.id + '">Check in</button> ' + (x.b.status === 'booked' ? '<button class="btn sec sm" data-act="noshow" data-b="' + x.b.id + '">No-show</button>' : '');
-        return '<tr><td><b>' + esc(x.m.name) + '</b> <span class="muted small">' + x.m.id + '</span>' + (x.b.cross ? ' <span class="chip blue">Visiting from ' + OF.LOCS[x.m.home].name + '</span>' : '') + '</td><td>' + st + '</td><td class="right">' + act + '</td></tr>';
-      }).join('') || '<tr><td colspan="3" class="muted">No bookings yet.</td></tr>';
-      var opts = OF.activeMembers().filter(function (m) { return !inClass[m.id]; }).map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + ' (' + m.id + ')</option>'; }).join('');
-      return '<div class="card" style="margin-bottom:14px"><div class="row between"><h3 style="margin:0"><span class="dot" style="background:' + OF.CLASSES[c.type].color + '"></span> ' + tm(c) + ' · ' + c.type + '</h3>' +
-        '<span class="muted small">' + esc(c.instructor) + ' · ' + bs.length + '/' + c.cap + ' booked' + (wl ? ' · ' + wl + ' on waitlist' : '') + '</span></div>' +
-        '<div class="tablewrap"><table>' + rows + '</table></div><div class="hr"></div><div class="row"><select id="walk-' + c.id + '" style="flex:1;min-width:200px">' + opts + '</select><button class="btn warn sm" data-act="walkin" data-c="' + c.id + '">Add walk-in</button></div></div>';
-    }).join('') || '<div class="card muted">No classes scheduled.</div>';
-    return pageheadBtn('Class roster · ' + OF.LOCS[loc].name, 'Bookings from every app land here. Check members in with one tap.', '<button class="btn" data-act="addmember-open">+ Add new member</button>') +
-      '<div class="grid g3" style="margin-bottom:14px"><div class="card kpi"><div class="v">' + cl.length + '</div><div class="l">Classes (' + dayLabel(ui.sday).toLowerCase() + ')</div></div>' +
-      '<div class="card kpi"><div class="v">' + checked + '/' + allB.length + '</div><div class="l">Checked in</div></div>' +
-      '<div class="card kpi"><div class="v">' + guests + '</div><div class="l">Members visiting from other locations</div></div></div>' +
-      '<div style="margin-bottom:14px">' + seg('sday', days, ui.sday) + '</div>' + panels;
+  function classStats(c) {
+    var bs = OF.classBookings(c.id, OF.CONF), started = OF.startOf(c) < new Date();
+    var att = bs.filter(function (b) { return b.status === 'attended'; }).length;
+    var ns = bs.filter(function (b) { return b.status === 'noshow' || (started && b.status === 'booked'); }).length;
+    return { bs: bs, n: bs.length, att: att, ns: ns, yet: bs.length - att, started: started, wl: OF.classBookings(c.id, ['waitlist']).length };
   }
+  function staffRoster() {
+    var d = DB(), dstr = OF.ymd(OF.addDays(new Date(), ui.sday)), loc = session.loc, now = new Date();
+    var cl = d.classes.filter(function (c) { return c.date === dstr && c.loc === loc; }), st = {};
+    cl.forEach(function (c) { st[c.id] = classStats(c); });
+    var reg = 0, att = 0, guests = 0;
+    cl.forEach(function (c) { reg += st[c.id].n; att += st[c.id].att; st[c.id].bs.forEach(function (b) { if (b.cross) guests++; }); });
+    var days = [[0, 'Today'], [1, 'Tomorrow'], [2, dayLabel(2)]];
+    var byT = {}; cl.forEach(function (c) { (byT[c.type] = byT[c.type] || []).push(c); });
+    var tcards = Object.keys(byT).sort().map(function (t) {
+      var arr = byT[t], r = 0; arr.forEach(function (c) { r += st[c.id].n; });
+      return '<button class="ts ' + (ui.sType === t ? 'on' : '') + '" data-act="stype" data-v="' + t + '"><span class="th">' + tileIc(t) + '<span><b>' + t + '</b><small>' + plural(arr.length, 'class') + ' &middot; ' + r + ' registered</small></span></span><span class="tl">' + arr.map(function (c) { return '<span>' + tm(c) + '<b>' + st[c.id].n + '/' + c.cap + '</b></span>'; }).join('') + '</span></button>';
+    }).join('') || '<div class="muted small">No classes this day.</div>';
+    var shown = cl.filter(function (c) { return ui.sType === 'ALL' || c.type === ui.sType; });
+    var cards = shown.map(function (c) {
+      var s = st[c.id], pct = Math.min(100, Math.round(s.n / c.cap * 100)), soon = !s.started && OF.startOf(c) - now < 7200000;
+      var sub = s.started ? s.att + ' / ' + s.n + ' Checked in' : s.n + ' / ' + c.cap + ' Registered';
+      var tag = s.started ? (c.closed ? '<span class="chip gray">Closed</span> ' : '') + (s.ns ? '<span class="chip red">' + plural(s.ns, 'no-show') + '</span>' : '<span class="chip green">All present</span>') : (soon ? '<span class="chip amber">Starting soon</span>' : '<span class="chip blue">Upcoming</span>');
+      return '<article class="sc" data-act="sclass" data-c="' + c.id + '">' + cover(c.type, 'scimg') + '<div class="scb">' + tileIc(c.type) + '<div class="sct"><h4>' + c.type + '</h4><div class="muted small">' + tm(c) + ' &middot; ' + esc(c.instructor) + '</div><div class="small"><b>' + sub + '</b></div></div><span class="arr">&rsaquo;</span></div><div class="scf"><div class="bar ' + (pct >= 100 ? 'full' : pct >= 80 ? 'mid' : '') + '"><i style="width:' + pct + '%"></i></div>' + tag + '</div></article>';
+    }).join('') || '<div class="empty">' + ic('cal') + '<b>No classes match</b></div>';
+    var vt = '<div class="vt"><button class="' + (ui.sview === 'grid' ? 'on' : '') + '" data-act="sview" data-v="grid" aria-label="Grid view">' + ic('grid') + '</button><button class="' + (ui.sview === 'list' ? 'on' : '') + '" data-act="sview" data-v="list" aria-label="List view">' + ic('list') + '</button></div>';
+    return pageheadBtn('Classes at ' + OF.LOCS[loc].name, 'Every booking from every app lands here. Open a class to check members in, see no-shows and send reminders.', '<button class="btn" data-act="addmember-open">+ Add new member</button>') +
+      '<div class="grid g3" style="margin-bottom:14px">' + kp2('cal', 'b', cl.length, 'Classes (' + dayLabel(ui.sday).toLowerCase() + ')') + kp2('users', 'g', att + '/' + reg, 'Checked in') + kp2('pin', 'p', guests, 'Members visiting from other locations') + '</div>' +
+      '<div class="row between" style="margin-bottom:12px">' + seg('sday', days, ui.sday) + '</div>' +
+      '<div class="row between" style="margin:6px 0 8px"><h3 class="sech3">Registrations by class type</h3>' + (ui.sType !== 'ALL' ? '<button class="btn sec sm" data-act="stype" data-v="' + ui.sType + '">Show all types</button>' : '') + '</div><div class="tsw">' + tcards + '</div>' +
+      '<div class="row between" style="margin:20px 0 10px"><h2 class="sech2">' + (ui.sday === 0 ? "Today's" : dayLabel(ui.sday)) + ' classes (' + shown.length + ')</h2>' + vt + '</div><div class="scs ' + (ui.sview === 'list' ? 'list' : '') + '">' + cards + '</div>';
+  }
+
+  function staffClassModal(cid) {
+    var c = OF.cls(cid); if (!c) { ui.modal = null; render(); return; }
+    var s = classStats(c), tab = ui.stab || 'att', q = (ui.sqm || '').toLowerCase(), order = { attended: 0, noshow: 1, booked: 2 };
+    var rows = s.bs.map(function (b) { return { b: b, m: OF.member(b.memberId) }; }).sort(function (a, z) { return order[a.b.status] - order[z.b.status] || (a.m.name < z.m.name ? -1 : 1); });
+    var inClass = {}; rows.forEach(function (x) { inClass[x.m.id] = 1; });
+    var nsList = rows.filter(function (x) { return x.b.status === 'noshow' || (s.started && x.b.status === 'booked'); });
+    var trs = rows.map(function (x) {
+      var b = x.b, isNs = b.status === 'noshow' || (s.started && b.status === 'booked'), key = (x.m.name + ' ' + x.m.id).toLowerCase();
+      var chip = b.status === 'attended' ? '<span class="chip green">&#10003; Attended</span>' : isNs ? '<span class="chip red">&#10005; No-Show</span>' : '<span class="chip gray">Booked</span>';
+      var t = b.status === 'attended' ? clock(b.at ? new Date(b.at) : new Date(OF.startOf(c).getTime() + ((hashS(b.id) % 9) + 1) * 60000)) : '<span class="muted">Not checked in</span>';
+      var act = b.status === 'attended' ? '<span class="muted small">Present</span>' : '<button class="btn sec sm" data-act="ci2" data-b="' + b.id + '">Check in</button> <button class="ib" data-act="remind-one" data-b="' + b.id + '" title="Send reminder" aria-label="Send reminder to ' + esc(x.m.name) + '">' + ic('mail') + '</button>';
+      return '<tr data-q="' + esc(key) + '"' + (q && key.indexOf(q) < 0 ? ' style="display:none"' : '') + '><td class="cb"><input type="checkbox" class="ck" data-b="' + b.id + '" data-ns="' + (isNs ? 1 : 0) + '" aria-label="Select ' + esc(x.m.name) + '"></td><td>' + avatar(x.m.name) + '<b>' + esc(x.m.name) + '</b> <span class="muted small">(' + x.m.id + ')</span>' + (b.cross ? ' <span class="chip blue">Visiting from ' + OF.LOCS[x.m.home].name + '</span>' : '') + '</td><td>' + chip + '</td><td class="small">' + t + '</td><td class="right">' + act + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="muted">No bookings yet.</td></tr>';
+    var opts = OF.activeMembers().filter(function (m) { return !inClass[m.id]; }).map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + ' (' + m.id + ')</option>'; }).join('');
+    var rate = s.n ? Math.round(s.att / s.n * 100) : 0, plans = { Basic: 0, Standard: 0, Premium: 0 }, vis = 0;
+    rows.forEach(function (x) { plans[x.m.plan] = (plans[x.m.plan] || 0) + 1; if (x.b.cross) vis++; });
+    function bar(l, v, col) { return '<div class="r"><span>' + l + '</span><div class="t"><i style="width:' + (s.n ? Math.round(v / s.n * 100) : 0) + '%;background:' + col + '"></i></div><b>' + v + '</b></div>'; }
+    var summary = '<div class="sumt"><div class="goal">' + ring(rate) + '<div><b>Attendance rate</b><div class="muted small">' + s.att + ' of ' + s.n + ' booked members checked in</div></div></div>' +
+      '<div class="hbars">' + bar('Attended', s.att, '#12A66B') + bar(s.started ? 'No-show' : 'Yet to arrive', s.started ? s.ns : s.yet, s.started ? '#E5484D' : '#F2A33A') + bar('Waitlist', s.wl, '#7C5CD6') + '</div>' +
+      '<div class="sumg"><div><small>Basic plan</small><b>' + plans.Basic + '</b></div><div><small>Standard plan</small><b>' + plans.Standard + '</b></div><div><small>Premium plan</small><b>' + plans.Premium + '</b></div><div><small>Visiting from other locations</small><b>' + vis + '</b></div></div></div>';
+    var remindMenu = '<details class="menu"><summary class="btn">' + ic('bell') + ' Send reminder &#9662;</summary><div class="mp">' + (s.started ? '<button data-act="remind-ns">No-show members (' + nsList.length + ')</button>' : '<button data-act="remind-all">Everyone booked (' + s.n + ')</button>') + '<button data-act="remind-sel">Selected members only</button></div></details>';
+    var d0 = OF.parseYmd(c.date);
+    ui.modal = '<div class="overlay"><div class="modal xl" data-cid="' + cid + '"><button class="mx" data-act="close" aria-label="Close">&times;</button>' +
+      '<div class="mh">' + cover(c.type, 'mhimg') + '<div class="mhi"><div class="row" style="gap:12px;flex-wrap:nowrap">' + tileIc(c.type) + '<h2>' + c.type + '</h2></div><div class="mmeta"><span>' + ic('cal') + longDay(c) + '</span><span>' + ic('clock') + rangeT(c) + '</span><span>' + ic('pin') + OF.LOCS[c.loc].name + '</span></div>' +
+      '<div class="mst"><div class="g"><b>' + s.att + '</b><small>Attended</small></div><div class="r"><b>' + (s.started ? s.ns : s.yet) + '</b><small>' + (s.started ? 'No-Show' : 'Yet to arrive') + '</small></div><div class="n"><b>' + s.n + '</b><small>Total booked</small></div></div></div><div class="mhr">' + remindMenu + '</div></div>' +
+      '<div class="tbs"><div class="tbl"><button class="tb ' + (tab === 'att' ? 'on' : '') + '" data-act="stab" data-v="att">Attendees (' + s.n + ')</button><button class="tb ' + (tab === 'sum' ? 'on' : '') + '" data-act="stab" data-v="sum">' + ic('trend') + ' Attendance summary</button></div>' +
+      (tab === 'att' ? '<div class="tbr"><div class="inp srch">' + ic('search') + '<input type="text" id="sqm" data-sqm="1" value="' + esc(ui.sqm) + '" placeholder="Search member" autocomplete="off"></div><details class="addm"><summary class="btn sec sm">+ Add member</summary><div class="mp wide"><select id="walkm">' + opts + '</select><button class="btn sm" data-act="walkin2">Add walk-in</button></div></details></div>' : '') + '</div>' +
+      (tab === 'att' ? '<div class="tablewrap mtab"><table><tr><th class="cb"></th><th>Member</th><th>Status</th><th>Check-in time</th><th></th></tr>' + trs + '</table></div>' +
+        '<div class="mfoot"><label class="selns"><input type="checkbox" data-act="selns"> Select no-show members (' + nsList.length + ')</label><div class="row"><button class="btn sec" data-act="remind-sel">' + ic('mail') + ' Send reminder to selected</button><button class="btn" data-act="complete">' + ic('check') + ' Mark attendance complete</button></div></div>' : summary) +
+      '</div></div>';
+    render();
+  }
+  function staffAfter(r, cid) { if (r) toast(r.message, r.ok ? '' : 'warn'); staffClassModal(cid); }
 
   function staffMembers() {
     var loc = session.loc, q = ui.sq.trim().toLowerCase();
@@ -477,78 +573,196 @@
     return r;
   }
   function riskList() { return OF.activeMembers().map(function (m) { return { m: m, r: OF.risk(m) }; }).sort(function (a, z) { return z.r.score - a.r.score; }); }
+  function kpi(v, l) { return '<div class="card kpi"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>'; }
+  function locInfo() {
+    var o = {}, now = new Date(), today = OF.ymd(now);
+    OF.LOC_KEYS.forEach(function (l) { o[l] = { loc: l, members: 0, rev: 0, high: 0, med: 0, low: 0, cap: 0, taken: 0, today: 0, classes: 0 }; });
+    OF.activeMembers().forEach(function (m) { var x = o[m.home], r = OF.risk(m); x.members++; x.rev += planOf(m).price; x[r.level === 'High' ? 'high' : r.level === 'Medium' ? 'med' : 'low']++; });
+    DB().classes.forEach(function (c) {
+      var x = o[c.loc], di = OF.daysBetween(now, OF.parseYmd(c.date)); if (di < 0 || di > 6) return;
+      var bs = OF.classBookings(c.id, OF.CONF); x.cap += c.cap; x.taken += bs.length; x.classes++; if (c.date === today) x.today += bs.length;
+    });
+    return o;
+  }
+  function staffRows() {
+    var now = new Date();
+    return DB().staff.map(function (s) { var wk = DB().classes.filter(function (c) { return c.loc === s.loc && c.instructor === s.name && OF.daysBetween(now, OF.parseYmd(c.date)) < 7; }).length; return { s: s, wk: wk }; });
+  }
+  function perf(r) { return r >= 4.6 ? ['green', 'Top performer'] : r >= 4.2 ? ['blue', 'Doing well'] : r >= 4.0 ? ['amber', 'Average'] : ['red', 'Needs improvement']; }
+  function typeBookings() {
+    var byT = {}; Object.keys(OF.CLASSES).forEach(function (t) { byT[t] = { t: t, n: 0, cap: 0, classes: 0, loc: { LOC01: 0, LOC02: 0, LOC03: 0 }, rev: 0 }; });
+    DB().classes.forEach(function (c) {
+      var x = byT[c.type]; if (!x) return; var bs = OF.classBookings(c.id, OF.CONF);
+      x.n += bs.length; x.cap += c.cap; x.classes++; x.loc[c.loc] += bs.length;
+      bs.forEach(function (b) { var m = OF.member(b.memberId), p = m ? planOf(m) : OF.PLANS.Standard; x.rev += p.price / (p.limit || 12); });
+    });
+    return Object.keys(byT).map(function (k) { return byT[k]; }).sort(function (a, z) { return z.n - a.n; });
+  }
+
   function mgrOverview() {
-    var w = weekStats(), d = DB(), rl = riskList(), high = rl.filter(function (x) { return x.r.level === 'High'; }).length;
-    var util = Math.round(w.taken / w.cap * 1000) / 10;
-    var locBars = OF.LOC_KEYS.map(function (l) { var p = Math.round(w.loc[l].taken / w.loc[l].cap * 100); return '<div class="r"><span>' + OF.LOCS[l].name + '</span><div class="t"><i style="width:' + p + '%"></i></div><b>' + p + '%</b></div>'; }).join('');
-    var dayBars = w.day.map(function (x, i) { var p = x.cap ? Math.round(x.taken / x.cap * 100) : 0; return '<div><span style="font-weight:700;color:#0B2E6B">' + p + '%</span><i style="height:' + Math.max(3, p) + '%"></i><span>' + dayLabel(i).replace('Today', 'Tdy').replace('Tomorrow', 'Tmr').split(' ')[0] + '</span></div>'; }).join('');
-    var top = rl.slice(0, 5).map(function (x) { return '<tr><td><b>' + esc(x.m.name) + '</b> <span class="muted small">' + OF.LOCS[x.m.home].name + '</span></td><td>' + lvlChip(x.r) + '</td><td class="muted small">' + x.r.since + ' days since last visit</td></tr>'; }).join('');
-    return pagehead('Manager overview', 'Live numbers for all three locations, calculated from the shared records (next 7 days).') +
-      '<div class="grid g6" style="margin-bottom:14px">' +
-      kpi(Math.round(w.offTaken / w.offCap * 1000) / 10 + '%', 'Off-peak utilization (7 days)') + kpi(util + '%', 'Seat utilization (7 days)') + kpi(w.today, 'Bookings today') + kpi(w.cross, 'Cross-location bookings') +
-      kpi(high, 'High-risk members') + kpi(d.stats.outreachSent, 'Messages sent by staff') + '</div>' +
-      '<div class="grid g2"><div class="card"><h3>Utilization by location</h3><div class="hbars">' + locBars + '</div></div><div class="card"><h3>Utilization by day</h3><div class="cols">' + dayBars + '</div></div></div>' +
-      '<div class="card" style="margin-top:14px"><div class="row between"><h3 style="margin:0">Members to watch</h3><a class="btn sec sm" href="#/manager/risk" style="text-decoration:none">Open churn risk</a></div><div class="tablewrap"><table>' + top + '</table></div></div>' +
-      '<div class="row" style="margin-top:14px"><button class="btn warn" data-act="rush">Simulate rush (25 booking requests)</button>' +
+    var w = weekStats(), d = DB(), L = locInfo(), rl = riskList(), high = rl.filter(function (x) { return x.r.level === 'High'; }).length;
+    var util = Math.round(w.taken / w.cap * 1000) / 10, mrr = 0, act = OF.activeMembers(); act.forEach(function (m) { mrr += planOf(m).price; });
+    var avgR = d.staff.reduce(function (a, s) { return a + s.rating; }, 0) / d.staff.length;
+    var rank = typeBookings(), sched = rank.filter(function (x) { return x.classes > 0; }), top = sched[0], low = sched[sched.length - 1], mx = (top && top.n) || 1;
+    var rankH = rank.map(function (x) {
+      var lbl = x.classes === 0 ? '<span class="chip gray">Not scheduled yet</span>' : (top && x.t === top.t) ? '<span class="chip green">Most booked</span>' : (low && x.t === low.t) ? '<span class="chip red">Fewest bookings</span>' : '';
+      return '<div class="rk"><div class="rkh">' + tileIc(x.t) + '<b>' + x.t + '</b>' + lbl + '</div><div class="rkb"><div class="t"><i style="width:' + Math.round(x.n / mx * 100) + '%;background:' + typeCol(x.t) + '"></i></div><b>' + x.n + '</b></div><small class="muted">' + plural(x.classes, 'class') + ' this week &middot; ' + (x.cap ? Math.round(x.n / x.cap * 100) : 0) + '% full</small></div>';
+    }).join('');
+    var hm = 0; rank.forEach(function (x) { OF.LOC_KEYS.forEach(function (l) { hm = Math.max(hm, x.loc[l]); }); });
+    var heat = rank.map(function (x) {
+      return '<tr><td><b>' + x.t + '</b></td>' + OF.LOC_KEYS.map(function (l) { var v = x.loc[l]; return '<td class="hc" style="background:rgba(47,111,219,' + (hm ? (0.06 + v / hm * 0.5).toFixed(2) : 0) + ')">' + v + '</td>'; }).join('') + '<td class="hc"><b>' + x.n + '</b></td></tr>';
+    }).join('');
+    var lcards = OF.LOC_KEYS.map(function (l) {
+      var x = L[l], u = x.cap ? Math.round(x.taken / x.cap * 100) : 0;
+      return '<div class="card lcard"><div class="lhd"><span class="pin">' + ic('pin') + '</span><div><b>' + OF.LOCS[l].name + '</b><small>' + OF.LOCS[l].area + '</small></div></div><div class="big">' + x.members + '<small>members</small></div>' +
+        '<div class="lrow"><span>Seat utilization<b>' + u + '%</b></span><span>Bookings today<b>' + x.today + '</b></span><span>High churn risk<b class="rd">' + x.high + '</b></span></div></div>';
+    }).join('');
+    return pagehead('Overview', 'Live numbers for all three locations, calculated from the shared records.') +
+      '<div class="grid g3" style="margin-bottom:14px">' + kp2('users', 'b', act.length, 'Active members') + kp2('dollar', 'g', money(mrr), 'Monthly membership revenue') + kp2('trend', 'p', util + '%', 'Seat utilization (7 days)') +
+      kp2('cal', 'y', w.today, 'Bookings today') + kp2('alert', 'r', high, 'Members at high churn risk') + kp2('star', 'y', avgR.toFixed(1) + ' / 5', 'Average staff rating') + '</div>' +
+      '<h3 class="sech3">Members by location</h3><div class="grid g3" style="margin-bottom:16px">' + lcards + '</div>' +
+      '<div class="grid g2" style="align-items:start"><div class="card"><div class="row between"><h3>Class popularity (next 7 days)</h3></div><p class="muted small" style="margin:0 0 6px">Which class types get the most and the fewest bookings.</p>' + rankH + '</div>' +
+      '<div class="card"><h3>Bookings by class type and location</h3><p class="muted small" style="margin:0 0 8px">Darker cells mean more bookings.</p><div class="tablewrap"><table class="heat"><tr><th>Class</th>' + OF.LOC_KEYS.map(function (l) { return '<th>' + OF.LOCS[l].name + '</th>'; }).join('') + '<th>Total</th></tr>' + heat + '</table></div></div></div>' +
+      '<div class="row" style="margin-top:16px"><button class="btn warn" data-act="rush">Simulate rush (25 booking requests)</button>' +
       '<button class="btn sec" data-act="export-bookings">Export bookings (CSV)</button><button class="btn sec" data-act="export-members">Export members (CSV)</button>' + (CFG.DASHBOARD_URL ? '<a class="btn sec" href="' + esc(CFG.DASHBOARD_URL) + '" target="_blank" rel="noopener" style="text-decoration:none">Open KPI dashboard</a>' : '') + '</div>';
   }
+
+  function mgrRevenue() {
+    var L = locInfo(), c = DB().costs || OF.COSTS0, now = new Date(), staff = DB().staff, tot = { rev: 0, cost: 0 }, per = {};
+    OF.LOC_KEYS.forEach(function (l) {
+      var x = L[l], cm = Math.round(x.classes * 30 / 7), desk = staff.filter(function (s) { return s.loc === l && s.role === 'Front desk'; }).length;
+      var cost = cm * c.perClass + desk * c.desk + c.fixed; per[l] = { rev: x.rev, cost: cost, profit: x.rev - cost, members: x.members, cm: cm, desk: desk };
+      tot.rev += x.rev; tot.cost += cost;
+    });
+    var profit = tot.rev - tot.cost, margin = tot.rev ? Math.round(profit / tot.rev * 100) : 0;
+    var lcards = OF.LOC_KEYS.map(function (l) {
+      var x = per[l], m = x.rev ? Math.round(x.profit / x.rev * 100) : 0, cp = x.rev ? Math.max(0, Math.min(100, Math.round(x.cost / x.rev * 100))) : 100;
+      return '<div class="card lcard"><div class="lhd"><span class="pin">' + ic('dollar') + '</span><div><b>' + OF.LOCS[l].name + '</b><small>' + OF.LOCS[l].area + ' &middot; ' + plural(x.members, 'member') + '</small></div></div><div class="big">' + money(x.rev) + '<small>revenue / month</small></div>' +
+        '<div class="pbar"><i class="c" style="width:' + cp + '%"></i><i class="p" style="width:' + (100 - cp) + '%"></i></div><div class="lrow"><span>Est. costs<b>' + money(x.cost) + '</b></span><span>Est. profit<b class="' + (x.profit < 0 ? 'rd' : 'gn') + '">' + money(x.profit) + '</b></span><span>Margin<b>' + m + '%</b></span></div></div>';
+    }).join('');
+    var months = []; for (var k = 5; k >= 0; k--) { var e = k === 0 ? new Date() : new Date(now.getFullYear(), now.getMonth() - k + 1, 0, 23, 59, 59); months.push({ e: e, l: MON[e.getMonth()], v: { LOC01: 0, LOC02: 0, LOC03: 0 } }); }
+    DB().members.forEach(function (m) { var jd = OF.parseYmd(m.joined || OF.ymd(now)); months.forEach(function (mo) { if (jd <= mo.e && (!m.left || m.left.ts > mo.e.getTime())) mo.v[m.home] += planOf(m).price; }); });
+    var mmax = 1; months.forEach(function (mo) { mo.t = mo.v.LOC01 + mo.v.LOC02 + mo.v.LOC03; mmax = Math.max(mmax, mo.t); });
+    var trend = months.map(function (mo) {
+      return '<div class="sb"><span class="sv">' + money(mo.t) + '</span><div class="stk" style="height:' + Math.round(mo.t / mmax * 100) + '%">' + OF.LOC_KEYS.map(function (l, i) { return '<i class="l' + (i + 1) + '" style="flex:' + mo.v[l] + '" title="' + OF.LOCS[l].name + ': ' + money(mo.v[l]) + '"></i>'; }).join('') + '</div><span>' + mo.l + '</span></div>';
+    }).join('');
+    var pl = { Basic: [0, 0], Standard: [0, 0], Premium: [0, 0] }; OF.activeMembers().forEach(function (m) { pl[m.plan][0]++; pl[m.plan][1] += planOf(m).price; });
+    var pmax = Math.max(pl.Basic[1], pl.Standard[1], pl.Premium[1], 1);
+    var planH = Object.keys(pl).map(function (k) { return '<div class="r" style="grid-template-columns:110px 1fr 120px"><span>' + k + ' ($' + OF.PLANS[k].price + ')</span><div class="t"><i style="width:' + Math.round(pl[k][1] / pmax * 100) + '%"></i></div><b>' + money(pl[k][1]) + ' &middot; ' + pl[k][0] + '</b></div>'; }).join('');
+    var rank = typeBookings(), rmax = Math.max.apply(null, rank.map(function (x) { return x.rev; }).concat([1]));
+    var typeH = rank.map(function (x) { return '<div class="r" style="grid-template-columns:110px 1fr 70px"><span>' + x.t + '</span><div class="t"><i style="width:' + Math.round(x.rev / rmax * 100) + '%;background:' + typeCol(x.t) + '"></i></div><b>' + money(x.rev) + '</b></div>'; }).join('');
+    var inputs = [['perClass', 'Instructor cost per class', c.perClass], ['desk', 'Front desk pay per person, per month', c.desk], ['fixed', 'Facility cost per location, per month', c.fixed]].map(function (f) {
+      return '<div><label class="lbl">' + f[1] + ' ($)</label><input type="number" min="0" step="1" data-cost="' + f[0] + '" value="' + f[2] + '"></div>';
+    }).join('');
+    return pagehead('Revenue and profit', 'Membership revenue from the plans members pay for, minus estimated running costs, for each location.') +
+      '<div class="grid g4" style="margin-bottom:14px">' + kp2('dollar', 'g', money(tot.rev), 'Revenue per month') + kp2('alert', 'y', money(tot.cost), 'Estimated costs') + kp2('trend', 'b', money(profit), 'Estimated profit') + kp2('award', 'p', margin + '%', 'Profit margin') + '</div>' +
+      '<div class="grid g3" style="margin-bottom:16px">' + lcards + '</div>' +
+      '<div class="grid g2" style="align-items:start"><div class="card"><h3>Revenue over the last 6 months</h3><div class="strend">' + trend + '</div><div class="legend2"><span><s class="l1"></s>' + OF.LOCS.LOC01.name + '</span><span><s class="l2"></s>' + OF.LOCS.LOC02.name + '</span><span><s class="l3"></s>' + OF.LOCS.LOC03.name + '</span></div></div>' +
+      '<div class="stackcol"><div class="card"><h3>Revenue by plan</h3><div class="hbars">' + planH + '</div></div><div class="card"><h3>Booking value by class type (next 7 days)</h3><p class="muted small" style="margin:0 0 4px">Each booking is worth the plan price divided by the classes that plan covers.</p><div class="hbars">' + typeH + '</div></div></div></div>' +
+      '<div class="card" style="margin-top:14px"><h3>Cost assumptions</h3><p class="muted small" style="margin:0 0 8px">The prototype holds a sample of ' + OF.activeMembers().length + ' members, so costs are set at sample scale. Change a number and the profit figures update.</p><div class="grid g3">' + inputs + '</div></div>';
+  }
+
+  function mgrStaff() {
+    var all = staffRows(), L = {}, sel = OF.LOCS[ui.stLoc] ? ui.stLoc : 'LOC01', f = ui.stF;
+    OF.LOC_KEYS.forEach(function (l) { var rs = all.filter(function (x) { return x.s.loc === l; }), sum = rs.reduce(function (a, x) { return a + x.s.rating; }, 0); L[l] = { n: rs.length, ins: rs.filter(function (x) { return x.s.role === 'Instructor'; }).length, avg: sum / rs.length, top: rs.filter(function (x) { return x.s.rating >= 4.6; }).length, low: rs.filter(function (x) { return x.s.rating < 4.0; }).length }; });
+    var cards = OF.LOC_KEYS.map(function (l) {
+      var x = L[l];
+      return '<button class="card lcard pick ' + (sel === l ? 'on' : '') + '" data-act="stLoc" data-v="' + l + '"><div class="lhd"><span class="pin">' + ic('users') + '</span><div><b>' + OF.LOCS[l].name + '</b><small>' + OF.LOCS[l].area + '</small></div></div><div class="big">' + x.n + '<small>staff (' + x.ins + ' instructors)</small></div>' +
+        '<div class="lrow"><span>Customer rating<b>' + x.avg.toFixed(1) + ' / 5</b></span><span>Top performers<b class="gn">' + x.top + '</b></span><span>Needs improvement<b class="rd">' + x.low + '</b></span></div><span class="open">' + (sel === l ? 'Showing below' : 'Open staff list') + ' &rsaquo;</span></button>';
+    }).join('');
+    var rs = all.filter(function (x) { return x.s.loc === sel; }).sort(function (a, z) { return z.s.rating - a.s.rating; });
+    var best = rs[0], worst = rs[rs.length - 1];
+    var list = rs.filter(function (x) { return f === 'ALL' || (f === 'TOP' && x.s.rating >= 4.6) || (f === 'LOW' && x.s.rating < 4.2); });
+    var sc = list.map(function (x) {
+      var s = x.s, p = perf(s.rating), sd = OF.parseYmd(s.since);
+      return '<article class="card staffc ' + p[0] + '"><div class="sh">' + avatar(s.name) + '<div><b>' + esc(s.name) + '</b><small>' + s.role + ' &middot; ' + OF.LOCS[s.loc].name + '</small></div><span class="chip ' + p[0] + '">' + p[1] + '</span></div>' +
+        '<div class="sr"><b>' + s.rating.toFixed(1) + '</b>' + stars(s.rating) + '<small>' + s.n + ' customer ratings</small></div><div class="bar ' + (s.rating < 4 ? 'full' : s.rating < 4.4 ? 'mid' : '') + '"><i style="width:' + Math.round(s.rating / 5 * 100) + '%"></i></div>' +
+        '<div class="sm"><span>' + (s.role === 'Instructor' ? plural(x.wk, 'class') + ' this week' : 'Front desk shifts') + '</span><span>Since ' + MON[sd.getMonth()] + ' ' + sd.getFullYear() + '</span></div>' +
+        (s.rating < 4.2 || s.coach ? '<button class="btn ' + (s.coach ? 'sec' : 'warn') + ' sm" data-act="coach" data-s="' + s.id + '">' + (s.coach ? '&#10003; Coaching planned (undo)' : 'Plan coaching') + '</button>' : '') + '</article>';
+    }).join('') || '<div class="card muted">No staff match this filter.</div>';
+    return pagehead('Staff information', 'See how many staff each location has and how customers rate them, so you know who is doing well and who needs support.') +
+      '<div class="grid g3" style="margin-bottom:16px">' + cards + '</div>' +
+      '<div class="row between" style="margin-bottom:12px"><h3 class="sech3">' + OF.LOCS[sel].name + ' staff (' + rs.length + ')</h3>' + seg('stF', [['ALL', 'All staff'], ['TOP', 'Top performers'], ['LOW', 'Needs improvement']], f) + '</div>' +
+      '<div class="grid g2" style="margin-bottom:14px"><div class="card ov g">' + ic('award') + '<div><div class="v">' + esc(best.s.name) + ' &middot; ' + best.s.rating.toFixed(1) + '</div><div class="l">Best rated at ' + OF.LOCS[sel].name + '</div></div></div><div class="card ov r">' + ic('alert') + '<div><div class="v">' + esc(worst.s.name) + ' &middot; ' + worst.s.rating.toFixed(1) + '</div><div class="l">Lowest rated at ' + OF.LOCS[sel].name + '</div></div></div></div>' +
+      '<div class="sgrid">' + sc + '</div>';
+  }
+
+  var SUG = [['Zumba', 30, '#F97316', 'Zumba', 'cls_spin.jpg', 'Dance-based cardio to upbeat music. No dance experience needed.'], ['Meditation', 30, '#8B5CF6', 'Meditation', 'cls_yoga.jpg', 'Guided breathing and mindfulness to reduce stress and improve focus.'], ['Boxing', 20, '#DC2626', 'HIIT', 'cls_hiit.jpg', 'Pad work and bag drills for cardio, coordination and power.'], ['Barre', 24, '#EC4899', 'Pilates', 'cls_pilates.jpg', 'Ballet-inspired strength work for posture, legs and core.']];
+  var PHOTOS = ['cls_hiit.jpg', 'cls_spin.jpg', 'cls_yoga.jpg', 'cls_cardio.jpg', 'cls_strength.jpg', 'cls_pilates.jpg', 'gym_floor.jpg', 'gym_lift.jpg', 'gym_racks.jpg'];
+  var COLORS = ['#F97316', '#8B5CF6', '#DC2626', '#EC4899', '#12A594', '#2F6FDB', '#F59E0B', '#0EA5E9'];
+  var ICONS = ['Zumba', 'Meditation', 'HIIT', 'Cardio', 'Yoga', 'Strength', 'Spin', 'Pilates'];
   function slotsFor(day) { var dw = OF.addDays(new Date(), day).getDay(); return (dw === 0 || dw === 6) ? ['WKM', 'WKA'] : ['EM', 'MID', 'AFT', 'EVE']; }
-  function mgrSchedule() {
-    var now = new Date(), nc = ui.nc, sl = slotsFor(nc.day); if (sl.indexOf(nc.slot) < 0) nc.slot = sl[0];
-    var dstr = OF.ymd(OF.addDays(now, ui.mDay)), list = DB().classes.filter(function (c) { return c.date === dstr && (ui.mLoc === 'ALL' || c.loc === ui.mLoc) && OF.startOf(c) > new Date(0); });
-    var wk = DB().classes.filter(function (c) { return OF.daysBetween(now, OF.parseYmd(c.date)) < 7; }), off = wk.filter(function (c) { return c.slot !== 'EM' && c.slot !== 'EVE'; });
-    var offFill = off.length ? Math.round(off.reduce(function (a, c) { return a + OF.seatsTaken(c.id); }, 0) / off.reduce(function (a, c) { return a + c.cap; }, 0) * 100) : 0;
-    var rows = list.map(function (c) {
-      var t = OF.seatsTaken(c.id), p = Math.round(t / c.cap * 100), future = OF.startOf(c) > now, pk = (c.slot === 'EM' || c.slot === 'EVE');
-      return '<tr><td><b>' + tm(c) + '</b></td><td><span class="dot" style="background:' + OF.CLASSES[c.type].color + '"></span> ' + c.type + '</td><td>' + OF.LOCS[c.loc].name + '</td><td class="small">' + esc(c.instructor) + '</td><td style="min-width:130px"><div class="bar ' + (p >= 100 ? 'full' : p >= 80 ? 'mid' : '') + '" style="margin:0"><i style="width:' + Math.min(100, p) + '%"></i></div><span class="small muted">' + t + '/' + c.cap + ' (' + p + '%)</span></td><td><span class="chip ' + (pk ? 'amber' : 'green') + '">' + (pk ? 'Peak' : 'Off-peak') + '</span></td><td class="right">' + (future ? '<button class="btn danger sm" data-act="cancelclass" data-c="' + c.id + '">Cancel class</button>' : '<span class="muted small">Started</span>') + '</td></tr>';
-    }).join('') || '<tr><td colspan="7" class="muted">No classes match.</td></tr>';
-    var locs = [['ALL', 'All locations']].concat(OF.LOC_KEYS.map(function (l) { return [l, OF.LOCS[l].name]; })), days = []; for (var i = 0; i < 7; i++) days.push([i, dayLabel(i)]);
+  function mgrAddClass() {
+    var now = new Date(), nc = ui.nc, nt = ui.nt, sl = slotsFor(nc.day); if (sl.indexOf(nc.slot) < 0) nc.slot = sl[0];
+    var ins = DB().staff.filter(function (s) { return s.loc === nc.loc && s.role === 'Instructor'; }); if (!ins.some(function (s) { return s.name === nc.instr; })) nc.instr = ins[0].name;
+    var types = Object.keys(OF.CLASSES);
     function opts(arr, cur) { return arr.map(function (x) { return '<option value="' + x[0] + '"' + (String(x[0]) === String(cur) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''); }
-    var form = '<div class="card" style="margin-bottom:14px"><h3>Add a class</h3><p class="muted small" style="margin:0 0 10px">Fill an empty off-peak slot. Members can book it straight away, and the utilization numbers update.</p><div class="grid g6" style="gap:10px;align-items:end">' +
+    var days = []; for (var i = 0; i < 7; i++) days.push([i, dayLabel(i)]);
+    var sug = SUG.map(function (s) { var have = !!OF.CLASSES[s[0]]; return '<button class="chipb" data-act="nt-sug" data-v="' + s[0] + '"' + (have ? ' disabled' : '') + '>' + (have ? '&#10003; ' : '+ ') + s[0] + '</button>'; }).join('');
+    var photoSel = PHOTOS.indexOf(nt.img) < 0 ? '<button class="on" data-act="nt-img" data-v="__up" style="background-image:url(' + nt.img + ')" title="Your photo"></button>' : '';
+    var form = '<div class="card"><h3>' + ic('plus') + ' Create a new class type</h3><p class="muted small" style="margin:0 0 10px">Add a class such as Zumba or Meditation. It then appears in the member app and on the staff class cards.</p><div class="sug"><span class="muted small">Quick start:</span>' + sug + '</div>' +
+      '<div class="tf"><div><label class="lbl" for="ntname">Class name</label><input type="text" id="ntname" data-nt="name" value="' + esc(nt.name) + '" maxlength="20" placeholder="e.g. Zumba" autocomplete="off">' +
+      '<div class="two"><div><label class="lbl">Capacity (seats)</label><input type="number" min="6" max="60" data-nt="cap" value="' + nt.cap + '"></div><div><label class="lbl">Colour</label><div class="sw">' + COLORS.map(function (c) { return '<button class="' + (nt.color === c ? 'on' : '') + '" data-act="nt-col" data-v="' + c + '" style="background:' + c + '" aria-label="Colour ' + c + '"></button>'; }).join('') + '</div></div></div>' +
+      '<label class="lbl">Icon</label><div class="ipk">' + ICONS.map(function (k) { return '<button class="' + (nt.icon === k ? 'on' : '') + '" data-act="nt-icon" data-v="' + k + '" aria-label="' + k + ' icon" title="' + k + '">' + tIcon(k) + '</button>'; }).join('') + '</div>' +
+      '<label class="lbl">Description</label><textarea data-nt="desc" rows="3" placeholder="One or two sentences members will read">' + esc(nt.desc) + '</textarea></div>' +
+      '<div><label class="lbl">Cover photo</label><div class="cpk">' + photoSel + PHOTOS.map(function (p) { return '<button class="' + (nt.img === p ? 'on' : '') + '" data-act="nt-img" data-v="' + p + '" style="background-image:url(' + p + ')"></button>'; }).join('') + '</div>' +
+      '<label class="btn sec sm upl">Upload your own photo<input type="file" accept="image/*" data-nt-file="1" hidden></label>' +
+      '<label class="lbl">Preview</label><article class="crow prev"><div class="cv" style="background-image:url(' + nt.img + ')"></div><div class="cbody"><h4><span class="tic" style="--c:' + nt.color + '">' + tIcon(nt.icon) + '</span> <span id="ntpn">' + esc(nt.name || 'Class name') + '</span></h4><div class="cmeta"><span>' + ic('clock') + '6:00 AM to 6:45 AM</span><span>' + ic('users') + nt.cap + ' seats</span></div></div></article>' +
+      '<button class="btn big" data-act="nt-save" style="margin-top:12px">Create class type</button></div></div></div>';
+    var sched = '<div class="card" style="margin-top:14px"><h3>' + ic('cal') + ' Schedule a class</h3><p class="muted small" style="margin:0 0 10px">Put any class type into an empty slot. Members can book it straight away and the utilization numbers update.</p><div class="grid g6 sform">' +
       '<div><label class="lbl">Location</label><select data-nc="loc">' + opts(OF.LOC_KEYS.map(function (l) { return [l, OF.LOCS[l].name]; }), nc.loc) + '</select></div>' +
       '<div><label class="lbl">Day</label><select data-nc="day">' + opts(days, nc.day) + '</select></div>' +
       '<div><label class="lbl">Time</label><select data-nc="slot">' + opts(sl.map(function (k) { return [k, OF.fmtTime(OF.SLOTS[k]) + ((k === 'EM' || k === 'EVE') ? ' (peak)' : ' (off-peak)')]; }), nc.slot) + '</select></div>' +
-      '<div><label class="lbl">Class</label><select data-nc="type">' + opts(Object.keys(OF.CLASSES).map(function (t) { return [t, t]; }), nc.type) + '</select></div>' +
-      '<div style="grid-column:span 2"><button class="btn" data-act="addclass" style="width:100%">Add class</button></div></div></div>';
-    return pagehead('Schedule', 'Add or cancel classes. Cancelling a class notifies every member who booked it and frees their seats.') +
-      '<div class="grid g3" style="margin-bottom:14px">' + kpi(wk.length, 'Classes in the next 7 days') + kpi(off.length, 'Off-peak classes') + kpi(offFill + '%', 'Off-peak fill rate') + '</div>' + form +
-      '<div class="card flat" style="margin-bottom:14px"><div class="grid" style="gap:10px"><div>' + seg('mLoc', locs, ui.mLoc) + '</div><div>' + seg('mDay', days, ui.mDay) + '</div></div></div>' +
+      '<div><label class="lbl">Class type</label><select data-nc="type">' + opts(types.map(function (t) { return [t, t]; }), nc.type) + '</select></div>' +
+      '<div><label class="lbl">Instructor</label><select data-nc="instr">' + opts(ins.map(function (s) { return [s.name, s.name + ' (' + s.rating.toFixed(1) + ')']; }), nc.instr) + '</select></div>' +
+      '<div style="align-self:end"><button class="btn" data-act="addclass" style="width:100%">Add class</button></div></div></div>';
+    var tc = typeBookings().map(function (x) {
+      var T = OF.CLASSES[x.t];
+      return '<article class="card tcard">' + cover(x.t, 'tcimg') + '<div class="tcb">' + tileIc(x.t) + '<div><b>' + x.t + '</b>' + (T.custom ? ' <span class="chip blue">New</span>' : '') + '<small>' + T.cap + ' seats &middot; ' + plural(x.classes, 'class') + ' this week &middot; ' + x.n + ' bookings</small></div></div><button class="btn sec sm" data-act="nc-type" data-v="' + x.t + '">Schedule this class</button></article>';
+    }).join('');
+    var dstr = OF.ymd(OF.addDays(now, ui.mDay)), list = DB().classes.filter(function (c) { return c.date === dstr && (ui.mLoc === 'ALL' || c.loc === ui.mLoc); });
+    var rows = list.map(function (c) {
+      var t = OF.seatsTaken(c.id), p = Math.round(t / c.cap * 100), future = OF.startOf(c) > now, pk = (c.slot === 'EM' || c.slot === 'EVE');
+      return '<tr><td><b>' + tm(c) + '</b></td><td>' + tileIc(c.type) + ' ' + c.type + '</td><td>' + OF.LOCS[c.loc].name + '</td><td class="small">' + esc(c.instructor) + '</td><td style="min-width:130px"><div class="bar ' + (p >= 100 ? 'full' : p >= 80 ? 'mid' : '') + '" style="margin:0"><i style="width:' + Math.min(100, p) + '%"></i></div><span class="small muted">' + t + '/' + c.cap + ' (' + p + '%)</span></td><td><span class="chip ' + (pk ? 'amber' : 'green') + '">' + (pk ? 'Peak' : 'Off-peak') + '</span></td><td class="right">' + (future ? '<button class="btn danger sm" data-act="cancelclass" data-c="' + c.id + '">Cancel class</button>' : '<span class="muted small">Started</span>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">No classes match.</td></tr>';
+    var locs = [['ALL', 'All locations']].concat(OF.LOC_KEYS.map(function (l) { return [l, OF.LOCS[l].name]; }));
+    return pagehead('Add new class', 'Create new class types and schedule classes. Cancelling a class notifies every member who booked it.') + form + sched +
+      '<h3 class="sech3" style="margin-top:20px">All class types (' + types.length + ')</h3><div class="tcards">' + tc + '</div>' +
+      '<h3 class="sech3" style="margin-top:20px">Scheduled classes</h3><div class="card flat" style="margin-bottom:14px"><div class="grid" style="gap:10px"><div>' + seg('mLoc', locs, ui.mLoc) + '</div><div>' + seg('mDay', days, ui.mDay) + '</div></div></div>' +
       '<div class="card"><div class="tablewrap"><table><tr><th>Time</th><th>Class</th><th>Location</th><th>Instructor</th><th>Seats</th><th>Hours</th><th></th></tr>' + rows + '</table></div></div>';
   }
-  function kpi(v, l) { return '<div class="card kpi"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>'; }
 
-  function reasonBars() {
-    var lv = DB().leaves || [], o = {}; lv.forEach(function (x) { o[x.reason] = (o[x.reason] || 0) + 1; });
+  function reasonBars(loc) {
+    var lv = (DB().leaves || []).filter(function (x) { return !loc || x.loc === loc; }), o = {}; lv.forEach(function (x) { o[x.reason] = (o[x.reason] || 0) + 1; });
     var ks = Object.keys(o).sort(function (a, z) { return o[z] - o[a]; });
-    return ks.length ? '<div class="hbars">' + ks.map(function (k) { return '<div class="r" style="grid-template-columns:200px 1fr 40px"><span>' + esc(k) + '</span><div class="t"><i style="width:' + Math.round(o[k] / lv.length * 100) + '%"></i></div><b>' + o[k] + '</b></div>'; }).join('') + '</div>' : '<p class="muted small" style="margin:0">No cancellations yet. When a member cancels from their Profile, the reason shows up here.</p>';
+    return ks.length ? '<div class="hbars">' + ks.map(function (k) { return '<div class="r" style="grid-template-columns:190px 1fr 40px"><span>' + esc(k) + '</span><div class="t"><i style="width:' + Math.round(o[k] / lv.length * 100) + '%"></i></div><b>' + o[k] + '</b></div>'; }).join('') + '</div>' : '<p class="muted small" style="margin:0">No cancellations here yet. When a member cancels from their Profile, the reason shows up here.</p>';
   }
-  function mgrRisk() {
-    var all = riskList(), N = all.length, lv = ['High', 'Medium', 'Low'], col = { High: 'red', Medium: 'amber', Low: 'green' };
-    var cnt = { High: 0, Medium: 0, Low: 0 }, byLoc = {}, buckets = [0, 0, 0, 0];
-    OF.LOC_KEYS.forEach(function (l) { byLoc[l] = { High: 0, Medium: 0, Low: 0, n: 0 }; });
-    all.forEach(function (x) { cnt[x.r.level]++; byLoc[x.m.home][x.r.level]++; byLoc[x.m.home].n++; buckets[x.r.since < 7 ? 0 : x.r.since < 14 ? 1 : x.r.since < 21 ? 2 : 3]++; });
-    var levelBars = lv.map(function (k) { var p = Math.round(cnt[k] / N * 100); return '<div class="r"><span>' + k + '</span><div class="t"><i class="' + col[k] + '" style="width:' + p + '%"></i></div><b>' + cnt[k] + '</b></div>'; }).join('');
-    var locStacks = OF.LOC_KEYS.map(function (l) {
-      var t = byLoc[l];
-      return '<div class="r"><span>' + OF.LOCS[l].name + '</span><div class="stack">' + lv.map(function (k) { return '<i class="' + col[k] + '" style="width:' + (t.n ? t[k] / t.n * 100 : 0) + '%" title="' + k + ': ' + t[k] + '"></i>'; }).join('') + '</div><b>' + t.High + ' high</b></div>';
+  function mgrChurn() {
+    var all = riskList(), L = locInfo(), sel = OF.LOCS[ui.cLoc] ? ui.cLoc : 'LOC01', lv = ui.cLevel, col = { High: 'red', Medium: 'amber', Low: 'green' };
+    var tot = { High: 0, Medium: 0, Low: 0 }; all.forEach(function (x) { tot[x.r.level]++; });
+    var cards = OF.LOC_KEYS.map(function (l) {
+      var x = L[l], n = x.members || 1;
+      return '<button class="card lcard pick churn ' + (sel === l ? 'on' : '') + '" data-act="cLoc" data-v="' + l + '"><div class="lhd"><span class="pin">' + ic('pin') + '</span><div><b>' + OF.LOCS[l].name + '</b><small>' + OF.LOCS[l].area + '</small></div></div>' +
+        '<div class="big rd">' + x.high + '<small>members at high churn risk</small></div><div class="stack"><i class="red" style="width:' + x.high / n * 100 + '%"></i><i class="amber" style="width:' + x.med / n * 100 + '%"></i><i class="green" style="width:' + x.low / n * 100 + '%"></i></div>' +
+        '<div class="lrow"><span>Medium<b>' + x.med + '</b></span><span>Low<b>' + x.low + '</b></span><span>Members<b>' + x.members + '</b></span></div><span class="open">' + (sel === l ? 'Showing below' : 'Open members') + ' &rsaquo;</span></button>';
     }).join('');
+    var inLoc = all.filter(function (x) { return x.m.home === sel; }), shown = inLoc.filter(function (x) { return lv === 'ALL' || x.r.level === lv; });
+    var cnt = { High: 0, Medium: 0, Low: 0 }; inLoc.forEach(function (x) { cnt[x.r.level]++; });
+    var buckets = [0, 0, 0, 0]; inLoc.forEach(function (x) { buckets[x.r.since < 7 ? 0 : x.r.since < 14 ? 1 : x.r.since < 21 ? 2 : 3]++; });
     var mx = Math.max.apply(null, buckets.concat([1])), bl = ['0-6 days', '7-13 days', '14-20 days', '21+ days'];
-    var cols = buckets.map(function (v, i) { return '<div><span style="font-weight:700;color:#0B2E6B">' + v + '</span><i class="' + (i === 3 ? 'red' : i === 2 ? 'amber' : '') + '" style="height:' + Math.max(3, Math.round(v / mx * 100)) + '%"></i><span>' + bl[i] + '</span></div>'; }).join('');
-    var rl = all.filter(function (x) { return (ui.rLevel === 'ALL' || x.r.level === ui.rLevel) && (ui.rLoc === 'ALL' || x.m.home === ui.rLoc); });
-    var rows = rl.slice(0, 30).map(function (x) {
-      return '<tr><td><b>' + esc(x.m.name) + '</b><div class="muted small">' + x.m.id + ' · ' + OF.LOCS[x.m.home].name + '</div></td><td>' + lvlChip(x.r) + '</td>' +
-        '<td class="small">' + dAgo(x.r.since) + '</td><td>' + (x.r.contacted ? '<span class="chip green">Messaged by staff</span>' : (x.r.level === 'Low' ? '' : '<span class="muted small">Not yet</span>')) + '</td></tr>';
-    }).join('') || '<tr><td colspan="4" class="muted">No members match.</td></tr>';
-    var lvf = [['ALL', 'All levels'], ['High', 'High'], ['Medium', 'Medium'], ['Low', 'Low']];
-    var lc = [['ALL', 'All locations']].concat(OF.LOC_KEYS.map(function (l) { return [l, OF.LOCS[l].name]; }));
-    return pagehead('Churn risk', 'Graphs update after every check-in, cancellation and rating. Front-desk staff send the win-back messages.') +
-      '<div class="grid g3" style="margin-bottom:14px">' +
-      '<div class="card"><h3>Members by risk level</h3><div class="hbars">' + levelBars + '</div></div>' +
-      '<div class="card"><h3>Risk mix by location</h3><div class="hbars stackrows">' + locStacks + '</div><div class="legend2"><span><s class="red"></s>High</span><span><s class="amber"></s>Medium</span><span><s class="green"></s>Low</span></div></div>' +
-      '<div class="card"><h3>Days since last visit</h3><div class="cols">' + cols + '</div></div></div>' +
-      '<div class="card" style="margin-bottom:14px"><h3>Why members cancelled</h3>' + reasonBars() + '</div>' +
-      '<div class="card flat" style="margin-bottom:14px"><div class="grid" style="gap:10px"><div>' + seg('rLevel', lvf, ui.rLevel) + '</div><div>' + seg('rLoc', lc, ui.rLoc) + '</div></div></div>' +
-      '<div class="card"><div class="tablewrap"><table><tr><th>Member</th><th>Risk</th><th>Last visit</th><th>Staff message</th></tr>' + rows + '</table></div></div>';
+    var cols = buckets.map(function (v, i) { return '<div><span style="font-weight:700;color:#14213D">' + v + '</span><i class="' + (i === 3 ? 'red' : i === 2 ? 'amber' : '') + '" style="height:' + Math.max(3, Math.round(v / mx * 100)) + '%"></i><span>' + bl[i] + '</span></div>'; }).join('');
+    var mc = shown.slice(0, 24).map(function (x) {
+      return '<article class="card chm ' + col[x.r.level] + '"><div class="sh">' + avatar(x.m.name) + '<div><b>' + esc(x.m.name) + '</b><small>' + x.m.id + ' &middot; ' + x.m.plan + ' plan</small></div>' + lvlChip(x.r) + '</div>' +
+        '<div class="rs"><div class="bar ' + (x.r.level === 'High' ? 'full' : x.r.level === 'Medium' ? 'mid' : '') + '"><i style="width:' + x.r.score + '%"></i></div><small>Risk score ' + x.r.score + ' of 100 &middot; last visit ' + dAgo(x.r.since) + '</small></div>' +
+        '<div class="whys">' + (x.r.why.map(function (w) { return '<span class="why">' + esc(w) + '</span>'; }).join('') || '<span class="muted small">No warning signs</span>') + '</div>' +
+        (x.r.level === 'Low' ? '' : x.r.contacted ? '<span class="chip green">Messaged this week</span>' : '<button class="btn sm" data-act="outreach" data-m="' + x.m.id + '">Send win-back message</button>') + '</article>';
+    }).join('') || '<div class="card muted">No members at this level.</div>';
+    return pagehead('Member churn', 'Pick a location to see how many members are at risk of leaving and why. The score updates after every check-in, cancellation and rating.') +
+      '<div class="grid g3" style="margin-bottom:10px">' + kp2('alert', 'r', tot.High, 'High risk, all locations') + kp2('trend', 'y', tot.Medium, 'Medium risk, all locations') + kp2('check', 'g', tot.Low, 'Low risk, all locations') + '</div>' +
+      '<h3 class="sech3">Choose a location</h3><div class="grid g3" style="margin-bottom:16px">' + cards + '</div>' +
+      '<div class="row between" style="margin-bottom:12px"><h3 class="sech3">' + OF.LOCS[sel].name + ': ' + plural(cnt.High, 'member') + ' at high churn risk</h3>' + seg('cLevel', [['High', 'High (' + cnt.High + ')'], ['Medium', 'Medium (' + cnt.Medium + ')'], ['Low', 'Low (' + cnt.Low + ')'], ['ALL', 'All']], lv) + '</div>' +
+      '<div class="chg">' + mc + '</div>' +
+      '<div class="grid g2" style="margin-top:16px"><div class="card"><h3>Days since last visit (' + OF.LOCS[sel].name + ')</h3><div class="cols">' + cols + '</div></div><div class="card"><h3>Why members cancelled (' + OF.LOCS[sel].name + ')</h3>' + reasonBars(sel) + '</div></div>';
   }
 
   function mgrFlow() {
@@ -556,9 +770,9 @@
       'Payment Gateway': 'plans, payments',
       'Member App': 'book, cancel, rate', 'Staff App': 'check-in, walk-ins', 'Booking API': 'validate + route', 'Shared DB': 'one record store', 'Churn Engine': 'risk scoring', 'Manager Dashboard': 'KPIs + alerts', 'Messaging': 'reminders, win-back' };
     var pipe = names.map(function (n, i) {
-      return '<div class="node ' + (d.lastFlow.indexOf(n) > -1 ? 'lit' : '') + '"><b>' + n + '</b><span>' + (d.nodes[n] || 0) + '</span><small>' + sub[n] + '</small></div>' + (i < names.length - 1 ? '<div class="arrow">→</div>' : '');
+      return '<div class="node ' + (d.lastFlow.indexOf(n) > -1 ? 'lit' : '') + '"><b>' + n + '</b><span>' + (d.nodes[n] || 0) + '</span><small>' + sub[n] + '</small></div>' + (i < names.length - 1 ? '<div class="arrow">&rarr;</div>' : '');
     }).join('');
-    var ev = d.events.slice(0, 25).map(function (e) { return '<tr><td class="muted small">' + ago(e.ts) + '</td><td><code>' + esc(e.endpoint) + '</code></td><td class="' + (e.level === 'warn' ? 'w' : '') + '">' + esc(e.summary) + '</td><td class="muted small">' + e.flow.join(' → ') + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="muted">No events yet. Use the Member or Staff screens, or press Simulate rush.</td></tr>';
+    var ev = d.events.slice(0, 25).map(function (e) { return '<tr><td class="muted small">' + ago(e.ts) + '</td><td><code>' + esc(e.endpoint) + '</code></td><td class="' + (e.level === 'warn' ? 'w' : '') + '">' + esc(e.summary) + '</td><td class="muted small">' + e.flow.join(' &rarr; ') + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="muted">No events yet. Use the Member or Staff screens, or press Simulate rush.</td></tr>';
     return pagehead('Data flow', 'Counters show how many events passed through each component; the last event is highlighted.') +
       '<div class="card"><div class="pipe">' + pipe + '</div></div>' +
       '<div class="card" style="margin-top:14px"><h3>Event log (latest 25)</h3><div class="tablewrap ev"><table><tr><th>Age</th><th>API call</th><th>What happened</th><th>Path</th></tr>' + ev + '</table></div></div>' +
@@ -580,7 +794,7 @@
     if (role === 'tutorial') { app.innerHTML = tutorial(); window.scrollTo(0, 0); return; }
     if (!session || session.role !== role || !NAV[role]) { location.hash = '#/landing'; return; }
     var valid = NAV[role].map(function (n) { return n[0]; }); if (valid.indexOf(tab) < 0) tab = valid[0];
-    var map = { 'member/home': memberHome, 'member/classes': memberClasses, 'member/bookings': memberBookings, 'member/activity': memberActivity, 'member/inbox': memberInbox, 'manager/schedule': mgrSchedule, 'member/profile': memberProfile, 'staff/roster': staffRoster, 'staff/members': staffMembers, 'manager/overview': mgrOverview, 'manager/risk': mgrRisk, 'manager/flow': mgrFlow };
+    var map = { 'member/home': memberHome, 'member/classes': memberClasses, 'member/bookings': memberBookings, 'member/activity': memberActivity, 'member/inbox': memberInbox, 'member/profile': memberProfile, 'staff/roster': staffRoster, 'staff/members': staffMembers, 'manager/overview': mgrOverview, 'manager/revenue': mgrRevenue, 'manager/staff': mgrStaff, 'manager/addclass': mgrAddClass, 'manager/churn': mgrChurn, 'manager/flow': mgrFlow };
     var y = window.scrollY; app.innerHTML = shell(role, tab, map[role + '/' + tab]()); window.scrollTo(0, y);
   }
 
@@ -663,7 +877,7 @@
       case 'reactivate': ui.modal = null; after(A.reactivate(el.getAttribute('data-m'), 'Staff App')); break;
       case 'mLoc': ui.mLoc = v; render(); break;
       case 'mDay': ui.mDay = +v; render(); break;
-      case 'addclass': var ar = A.addClass(ui.nc.loc, +ui.nc.day, ui.nc.slot, ui.nc.type, null, 'Manager Dashboard'); toast(ar.message, ar.ok ? '' : (ar.code === 'DUPLICATE' ? 'warn' : 'err')); render(); break;
+      case 'addclass': var ar = A.addClass(ui.nc.loc, +ui.nc.day, ui.nc.slot, ui.nc.type, ui.nc.instr || null, 'Manager Dashboard'); toast(ar.message, ar.ok ? '' : (ar.code === 'DUPLICATE' ? 'warn' : 'err')); render(); break;
       case 'cancelclass': var cc = OF.cls(el.getAttribute('data-c')), nb = OF.classBookings(cc.id, ['booked', 'waitlist']).length;
         ui.modal = '<div class="overlay"><div class="modal"><h3>Cancel this class?</h3><p class="small">' + cc.type + ' at ' + OF.LOCS[cc.loc].name + ', ' + tm(cc) + '. ' + nb + ' member' + (nb === 1 ? '' : 's') + ' booked or on the waitlist will be notified and their seats released.</p><div class="row" style="justify-content:flex-end"><button class="btn sec" data-act="close">Keep class</button><button class="btn danger" data-act="cancelclass-yes" data-c="' + cc.id + '">Cancel class</button></div></div></div>'; render(); break;
       case 'cancelclass-yes': after(A.cancelClass(el.getAttribute('data-c'), 'Manager Dashboard')); break;
@@ -697,9 +911,33 @@
       case 'sFilter': ui.sFilter = v; render(); break;
       case 'outreach': outreachModal(el.getAttribute('data-m')); break;
       case 'chan': Array.prototype.forEach.call(el.parentNode.children, function (b) { b.classList.remove('on'); }); el.classList.add('on'); var sb = document.getElementById('sendbtn'); sb.setAttribute('data-ch', v); sb.textContent = 'Send ' + v; break;
-      case 'send-outreach': var r = A.outreach(el.getAttribute('data-m'), el.getAttribute('data-ch'), 'Staff App', (document.getElementById('msgbody') || {}).value); ui.modal = null; after(r); break;
+      case 'send-outreach': var r = A.outreach(el.getAttribute('data-m'), el.getAttribute('data-ch'), session && session.role === 'manager' ? 'Manager Dashboard' : 'Staff App', (document.getElementById('msgbody') || {}).value); ui.modal = null; after(r); break;
       case 'code': var b = DB().bookings.filter(function (x) { return x.id === el.getAttribute('data-b'); })[0], c = OF.cls(b.classId);
         ui.modal = '<div class="overlay"><div class="modal" style="text-align:center"><h3>Check-in code</h3><p class="muted small">' + c.type + ' · ' + tm(c) + ' · ' + OF.LOCS[c.loc].name + '</p><div class="code">' + codeSvg(b.id) + '<b style="letter-spacing:3px;font-size:20px;color:#0B2E6B">' + b.id + '</b><span class="muted small">Demo code. Staff check you in from the roster.</span></div><button class="btn" data-act="close">Done</button></div></div>'; render(); break;
+      case 'type': ui.type = v; render(); break;
+      case 'bTab': ui.bTab = v; render(); break;
+      case 'stype': ui.sType = (ui.sType === v ? 'ALL' : v); render(); break;
+      case 'sview': ui.sview = v; render(); break;
+      case 'sclass': ui.stab = 'att'; ui.sqm = ''; staffClassModal(el.getAttribute('data-c')); break;
+      case 'stab': ui.stab = v; staffClassModal(mcid(el)); break;
+      case 'ci2': staffAfter(A.checkIn(el.getAttribute('data-b')), mcid(el)); break;
+      case 'remind-one': staffAfter(A.remind([el.getAttribute('data-b')], 'Staff App'), mcid(el)); break;
+      case 'remind-sel': var ck = [].slice.call(document.querySelectorAll('.modal .ck:checked')).map(function (x) { return x.getAttribute('data-b'); }); staffAfter(A.remind(ck, 'Staff App'), mcid(el)); break;
+      case 'remind-ns': var cidn = mcid(el), idn = OF.classBookings(cidn, OF.CONF).filter(function (b) { return b.status === 'noshow' || b.status === 'booked'; }).map(function (b) { return b.id; }); staffAfter(A.remind(idn, 'Staff App'), cidn); break;
+      case 'remind-all': var cida = mcid(el); staffAfter(A.remind(OF.classBookings(cida, OF.CONF).map(function (b) { return b.id; }), 'Staff App'), cida); break;
+      case 'complete': var cidc = mcid(el); staffAfter(A.completeAttendance(cidc), cidc); break;
+      case 'walkin2': var cidw = mcid(el), swm = document.getElementById('walkm'); if (!swm || !swm.value) { toast('No members left to add.', 'warn'); break; } staffAfter(A.walkIn(swm.value, cidw), cidw); break;
+      case 'stLoc': ui.stLoc = v; render(); break;
+      case 'stF': ui.stF = v; render(); break;
+      case 'coach': after(A.coach(el.getAttribute('data-s'))); break;
+      case 'cLoc': ui.cLoc = v; render(); break;
+      case 'cLevel': ui.cLevel = v; render(); break;
+      case 'nc-type': ui.nc.type = v; render(); toast(v + ' selected. Choose a location, day and time, then press Add class.'); break;
+      case 'nt-sug': var sg = SUG.filter(function (x) { return x[0] === v; })[0]; if (sg) ui.nt = { name: sg[0], cap: sg[1], color: sg[2], icon: sg[3], img: sg[4], desc: sg[5] }; render(); break;
+      case 'nt-col': ui.nt.color = v; render(); break;
+      case 'nt-icon': ui.nt.icon = v; render(); break;
+      case 'nt-img': if (v !== '__up') ui.nt.img = v; render(); break;
+      case 'nt-save': var ntr = A.addClassType(ui.nt.name, ui.nt.cap, ui.nt.color, ui.nt.icon, ui.nt.img, ui.nt.desc, 'Manager Dashboard'); toast(ntr.message, ntr.ok ? '' : (ntr.code === 'DUPLICATE' ? 'warn' : 'err')); if (ntr.ok) { ui.nc.type = String(ui.nt.name).replace(/\s+/g, ' ').trim(); ui.nt = { name: '', cap: 30, color: '#F97316', icon: 'Zumba', img: 'cls_spin.jpg', desc: '' }; } render(); break;
       case 'close': ui.modal = null; render(); break;
       case 'feed-toggle': ui.feed = !ui.feed; render(); break;
       case 'tour-start': var role = session && session.role; if (role) { tour = { on: true, i: 0 }; wr('of_tour', tour); go(TOUR[role][0][0]); } break;
@@ -708,9 +946,18 @@
       case 'tour-end': tour.on = false; wr('of_tour', tour); render(); break;
     }
   });
+  function mcid(el) { var m = el.closest('.modal'); return m ? m.getAttribute('data-cid') : null; }
   document.addEventListener('change', function (e) {
-    var el = e.target.closest('[data-act="type"]'); if (el) { ui.type = el.value; render(); return; }
-    var hl = e.target.closest('[data-act="homeloc"]'); if (hl) { after(OF.api.updateProfile(session.memberId, hl.value)); }
+    var t = e.target; if (!t.getAttribute) return;
+    if (t.getAttribute('data-act') === 'dayp') { ui.day = +t.value; render(); return; }
+    if (t.getAttribute('data-act') === 'selns') { document.querySelectorAll('.modal .ck[data-ns="1"]').forEach(function (x) { x.checked = t.checked; }); return; }
+    if (t.getAttribute('data-cost')) { after(OF.api.setCosts(t.getAttribute('data-cost'), t.value)); return; }
+    if (t.getAttribute('data-nt-file')) {
+      var f = t.files && t.files[0]; if (!f) return; if (!/^image\//.test(f.type)) { toast('Choose an image file.', 'err'); return; }
+      var fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var s = Math.min(1, 640 / im.width), cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); try { ui.nt.img = cv.toDataURL('image/jpeg', 0.82); } catch (x) { toast('Could not read that image.', 'err'); return; } render(); toast('Photo added to the preview.'); }; im.onerror = function () { toast('Could not read that image.', 'err'); }; im.src = fr.result; };
+      fr.readAsDataURL(f); return;
+    }
+    var hl = t.closest('[data-act="homeloc"]'); if (hl) { after(OF.api.updateProfile(session.memberId, hl.value)); }
   });
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t.getAttribute) return;
@@ -718,13 +965,15 @@
     if (t.getAttribute('data-pay')) ui.pay[t.getAttribute('data-pay')] = t.value;
     if (t.getAttribute('data-lu')) ui.lu = t.value;
     if (t.getAttribute('data-sq')) { ui.sq = t.value; var pos = t.selectionStart; render(); var n = document.getElementById('sq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { } } }
-    if (t.getAttribute('data-nc')) { ui.nc[t.getAttribute('data-nc')] = t.getAttribute('data-nc') === 'day' ? +t.value : t.value; if (t.getAttribute('data-nc') === 'day') render(); }
+    if (t.getAttribute('data-nc')) { var nk = t.getAttribute('data-nc'); ui.nc[nk] = nk === 'day' ? +t.value : t.value; if (nk === 'day' || nk === 'loc') render(); }
+    if (t.getAttribute('data-nt')) { var tk = t.getAttribute('data-nt'); ui.nt[tk] = t.value; if (tk === 'name') { var pn = document.getElementById('ntpn'); if (pn) pn.textContent = t.value || 'Class name'; } }
+    if (t.getAttribute('data-sqm')) { ui.sqm = t.value; var qq = t.value.toLowerCase(); document.querySelectorAll('.modal tr[data-q]').forEach(function (tr) { tr.style.display = tr.getAttribute('data-q').indexOf(qq) > -1 ? '' : 'none'; }); }
     if (t.getAttribute('data-su') === 'home') { /* select */ }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && (e.target.id === 'lu' || e.target.id === 'lp')) { var b = document.querySelector('[data-act="do-login"]'); if (b) b.click(); } });
   function enhance() {
     var same = enhance.lh === location.hash + '|' + (ui.auth || ''); enhance.lh = location.hash + '|' + (ui.auth || '');
-    var items = document.querySelectorAll('.card,.cls,.rec,.kpi,.plan,.memrow,.pagehead,.sech,.ins>div'), i;
+    var items = document.querySelectorAll('.card,.cls,.rec,.kpi,.plan,.memrow,.pagehead,.sech,.ins>div,.crow,.bcard,.sc,.ts,.rk'), i;
     for (i = 0; i < items.length; i++) { if (!items[i].classList.contains('rv')) { items[i].classList.add('rv'); if (same) items[i].classList.add('in'); items[i].style.setProperty('--i', Math.min(i % 8, 7)); } }
     var all = document.querySelectorAll('.rv'), io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .08 }) : null;
     all.forEach(function (n) { if (io) io.observe(n); else n.classList.add('in'); });
