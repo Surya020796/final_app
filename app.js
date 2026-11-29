@@ -22,7 +22,7 @@
   var NAV = {
     member: [['home', 'Home', 'gym_lift.jpg', 'home'], ['classes', 'Book a Class', 'cls_spin.jpg', 'cal'], ['bookings', 'My Bookings', 'cls_pilates.jpg', 'check'], ['inbox', 'Inbox', 'gym_floor.jpg', 'mail'], ['activity', 'My Activity', 'cls_strength.jpg', 'trend'], ['profile', 'Profile', 'cls_yoga.jpg', 'user']],
     staff: [['roster', 'Classes', 'cls_hiit.jpg', 'cal'], ['members', 'Members', 'gym_duo.jpg', 'users']],
-    manager: [['overview', 'Overview', 'gym_floor.jpg', 'grid'], ['revenue', 'Revenue', '', 'dollar'], ['staff', 'Staff', 'staff.jpg', 'users'], ['addclass', 'Add new class', 'cls_cardio.jpg', 'plus'], ['churn', 'Member churn', 'member.jpg', 'alert'], ['flow', 'Data flow', '', 'flow']]
+    manager: [['overview', 'Overview', 'gym_floor.jpg', 'grid'], ['revenue', 'Revenue', '', 'dollar'], ['staff', 'Staff', 'staff.jpg', 'users'], ['addclass', 'Add new class', 'cls_cardio.jpg', 'plus'], ['churn', 'Member churn', 'member.jpg', 'alert'], ['dash', 'Dashboard', '', 'trend'], ['flow', 'Data flow', '', 'flow']]
   };
   var TOUR = {
     member: [
@@ -624,7 +624,7 @@
       '<div class="grid g2" style="align-items:start"><div class="card"><div class="row between"><h3>Class popularity (next 7 days)</h3></div><p class="muted small" style="margin:0 0 6px">Which class types get the most and the fewest bookings.</p>' + rankH + '</div>' +
       '<div class="card"><h3>Bookings by class type and location</h3><p class="muted small" style="margin:0 0 8px">Darker cells mean more bookings.</p><div class="tablewrap"><table class="heat"><tr><th>Class</th>' + OF.LOC_KEYS.map(function (l) { return '<th>' + OF.LOCS[l].name + '</th>'; }).join('') + '<th>Total</th></tr>' + heat + '</table></div></div></div>' +
       '<div class="row" style="margin-top:16px"><button class="btn warn" data-act="rush">Simulate rush (25 booking requests)</button>' +
-      '<button class="btn sec" data-act="export-bookings">Export bookings (CSV)</button><button class="btn sec" data-act="export-members">Export members (CSV)</button>' + (CFG.DASHBOARD_URL ? '<a class="btn sec" href="' + esc(CFG.DASHBOARD_URL) + '" target="_blank" rel="noopener" style="text-decoration:none">Open KPI dashboard</a>' : '') + '</div>';
+      '<button class="btn sec" data-act="export-bookings">Export bookings (CSV)</button><button class="btn sec" data-act="export-members">Export members (CSV)</button>' + (CFG.DASHBOARD_URL ? '<a class="btn sec" href="#/manager/dash" style="text-decoration:none">Open KPI dashboard</a>' : '') + '</div>';
   }
 
   function mgrRevenue() {
@@ -765,6 +765,13 @@
       '<div class="grid g2" style="margin-top:16px"><div class="card"><h3>Days since last visit (' + OF.LOCS[sel].name + ')</h3><div class="cols">' + cols + '</div></div><div class="card"><h3>Why members cancelled (' + OF.LOCS[sel].name + ')</h3>' + reasonBars(sel) + '</div></div>';
   }
 
+  function mgrDash() {
+    var url = CFG.DASHBOARD_URL || '';
+    if (!url) return pagehead('Dashboard', 'The Before vs After dashboard has not been linked yet.') + '<div class="card empty"><p>Set DASHBOARD_URL in config.js to show the dashboard here.</p></div>';
+    return pageheadBtn('Dashboard', 'The Before vs After dashboard, built from the same 2,700-session dataset, shown inside the app.', '<a class="btn sec" href="' + esc(url) + '" target="_blank" rel="noopener" style="text-decoration:none">Open in a new tab</a>') +
+      '<div class="dframe"><iframe src="' + esc(url) + '" title="OneFit Connect Before vs After dashboard" loading="lazy"></iframe></div>';
+  }
+
   function mgrFlow() {
     var d = DB(), names = ['Member App', 'Staff App', 'Booking API', 'Payment Gateway', 'Shared DB', 'Churn Engine', 'Manager Dashboard', 'Messaging'], sub = {
       'Payment Gateway': 'plans, payments',
@@ -794,7 +801,7 @@
     if (role === 'tutorial') { app.innerHTML = tutorial(); window.scrollTo(0, 0); return; }
     if (!session || session.role !== role || !NAV[role]) { location.hash = '#/landing'; return; }
     var valid = NAV[role].map(function (n) { return n[0]; }); if (valid.indexOf(tab) < 0) tab = valid[0];
-    var map = { 'member/home': memberHome, 'member/classes': memberClasses, 'member/bookings': memberBookings, 'member/activity': memberActivity, 'member/inbox': memberInbox, 'member/profile': memberProfile, 'staff/roster': staffRoster, 'staff/members': staffMembers, 'manager/overview': mgrOverview, 'manager/revenue': mgrRevenue, 'manager/staff': mgrStaff, 'manager/addclass': mgrAddClass, 'manager/churn': mgrChurn, 'manager/flow': mgrFlow };
+    var map = { 'member/home': memberHome, 'member/classes': memberClasses, 'member/bookings': memberBookings, 'member/activity': memberActivity, 'member/inbox': memberInbox, 'member/profile': memberProfile, 'staff/roster': staffRoster, 'staff/members': staffMembers, 'manager/overview': mgrOverview, 'manager/revenue': mgrRevenue, 'manager/staff': mgrStaff, 'manager/addclass': mgrAddClass, 'manager/churn': mgrChurn, 'manager/dash': mgrDash, 'manager/flow': mgrFlow };
     var y = window.scrollY; app.innerHTML = shell(role, tab, map[role + '/' + tab]()); window.scrollTo(0, y);
   }
 

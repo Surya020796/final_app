@@ -33,7 +33,7 @@ main{max-width:1180px}
 .ctab:hover .ph{transform:translateY(-4px);box-shadow:0 12px 24px rgba(20,33,61,.22)}
 .ctab.on .ph{border-color:var(--bright);box-shadow:0 0 0 4px rgba(47,111,219,.2),0 12px 26px rgba(47,111,219,.32);transform:translateY(-3px) scale(1.05)}
 .ctab.on b{background:var(--bright);border-color:var(--bright);color:#fff}
-.g-revenue{background-image:linear-gradient(135deg,#12A66B,#2F6FDB)!important}.g-flow{background-image:linear-gradient(135deg,#7C5CD6,#2F6FDB)!important}
+.g-revenue{background-image:linear-gradient(135deg,#12A66B,#2F6FDB)!important}.g-dash{background-image:linear-gradient(135deg,#F2A33A,#2F6FDB)!important}.g-flow{background-image:linear-gradient(135deg,#7C5CD6,#2F6FDB)!important}
 .nb{position:absolute;right:6px;top:4px;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:11px;min-width:19px;height:19px;border-radius:99px;display:grid;place-items:center;z-index:3;padding:0 5px;box-shadow:0 0 0 2px #fff}
 /* page + cards */
 .pagehead h1{font-size:34px;line-height:1.05}
@@ -303,3 +303,5 @@ div.sm{display:flex;justify-content:space-between;font-size:12.5px;color:var(--m
 @media(max-width:1000px){.bk{grid-template-columns:1fr}.scs,.bgrid,.sgrid,.chg{grid-template-columns:repeat(2,1fr)}.tcards{grid-template-columns:repeat(2,1fr)}.crow{grid-template-columns:140px 1fr auto}.crow .seat{display:none}.mh{grid-template-columns:1fr}.mhr{justify-self:start}.tf{grid-template-columns:1fr}.roles,.locs3{grid-template-columns:1fr}.lstats{grid-template-columns:1fr 1fr}.portal{grid-template-columns:1fr!important}.pleft{min-height:260px}.pleft h1{font-size:44px}.sumg{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.scs,.bgrid,.sgrid,.chg,.tcards{grid-template-columns:1fr}.crow{grid-template-columns:1fr}.cv{height:130px}.cact{flex-direction:row}.ctabs{justify-content:flex-start}.lhero{padding:30px 20px}.pagehead h1{font-size:28px}.tps{grid-template-columns:repeat(3,1fr)}.scs.list .sc{flex-direction:column}.scs.list .scimg{width:100%;height:130px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
+
+.dframe{background:#fff;border:1px solid var(--rule);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}.dframe iframe{display:block;width:100%;height:78vh;min-height:560px;border:0}
