@@ -237,7 +237,7 @@
       '<div class="card ov b">' + ic('check') + '<div><div class="v">' + a30 + '</div><div class="l">Classes attended (last 30 days)</div></div></div>' +
       '<div class="card ov g">' + ic('cal') + '<div><div class="v">' + ups.length + '</div><div class="l">Upcoming classes</div></div></div>' +
       '<div class="card ov y">' + ic('star') + '<div><div class="v">' + (m.ratingN ? m.rating.toFixed(1) + ' / 5' : 'None yet') + '</div><div class="l">Average class rating</div></div></div>' +
-      '<div class="card ov p">' + ic('pin') + '<div><div class="v">3</div><div class="l">Locations access (Location 1, 2 and 3)</div></div></div></div>' +
+      '<div class="card ov p">' + ic('pin') + '<div><div class="v">3</div><div class="l">Locations access (Downtown, Central West End and Clayton)</div></div></div></div>' +
       '<div class="grid g2" style="margin-top:14px;align-items:start"><div class="stackcol">' +
       '<div class="card"><div class="row between"><h3>' + ic('cal') + ' This week at a glance</h3><a href="#/member/activity" class="small" style="font-weight:700;text-decoration:none">View activity ›</a></div>' +
       '<div class="row between small" style="margin:6px 0 4px"><span>Classes attended: ' + thisW + ' of ' + GOAL + ' goal</span><b>' + thisW + '/' + GOAL + '</b></div><div class="bar"><i style="width:' + goalPct + '%"></i></div><div class="week">' + glance + '</div></div>' +
@@ -306,7 +306,7 @@
   }
   function portal() {
     var su = ui.su, lopts = '<option value="">Select your home location</option>' + OF.LOC_KEYS.map(function (l) { return '<option value="' + l + '"' + (su.home === l ? ' selected' : '') + '>' + OF.LOCS[l].name + '</option>'; }).join('');
-    var feat = [['cal', 'Book classes at any location', 'Choose from classes at Location 1, 2, or 3.'], ['user', 'Manage your bookings', 'View, cancel, and check in to your classes.'], ['star', 'Track your progress', 'See your visits, ratings, and upcoming classes.']].map(function (f) { return '<div class="feat"><span>' + ic(f[0]) + '</span><div><b>' + f[1] + '</b><div class="small">' + f[2] + '</div></div></div>'; }).join('');
+    var feat = [['cal', 'Book classes at any location', 'Choose from classes at Downtown, Central West End or Clayton.'], ['user', 'Manage your bookings', 'View, cancel, and check in to your classes.'], ['star', 'Track your progress', 'See your visits, ratings, and upcoming classes.']].map(function (f) { return '<div class="feat"><span>' + ic(f[0]) + '</span><div><b>' + f[1] + '</b><div class="small">' + f[2] + '</div></div></div>'; }).join('');
     var body;
     if (ui.auth === 'login') {
       body = '<h2>Welcome back, <span style="color:var(--lime)">champ</span></h2><p class="muted small">Log in to access your classes, bookings, and member profile.</p>' +
@@ -326,7 +326,7 @@
         '<div class="row" style="margin-top:14px"><button class="btn sec big grow" data-act="auth-tab" data-v="login">Cancel</button><button class="btn big grow" data-act="su-next">Create account</button></div>';
     }
     return portalHead() + '<div class="portalbg">' + catPanels() + '<div class="pwrap"><div class="ptitle"><h2>Pick your workout. One membership, three locations.</h2>' + catChips() + '</div><div class="portal"><div class="pleft"><h1>Train <em>anywhere.</em><br>Be <em>everywhere.</em></h1><p>One membership. Three locations. Zero excuses.</p>' + feat +
-      '<div class="plocs">' + ic('pin') + '<b>Location 1</b><i></i><b>Location 2</b><i></i><b>Location 3</b></div></div><div class="pright">' +
+      '<div class="plocs">' + ic('pin') + '<b>Downtown</b><i></i><b>Central West End</b><i></i><b>Clayton</b></div></div><div class="pright">' +
       '<div class="ptabs"><button class="' + (ui.auth === 'login' ? 'on' : '') + '" data-act="auth-tab" data-v="login">Login (Existing Member)</button><button class="' + (ui.auth === 'signup' ? 'on' : '') + '" data-act="auth-tab" data-v="signup">Sign Up (New Member)</button></div>' + body + '</div></div></div></div>';
   }
   function quickMembers() {

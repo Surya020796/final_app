@@ -7,9 +7,9 @@
 
   var KEY = 'onefit_connect_db_v1';
   var LOCS = {
-    LOC01: { code: 'LOC01', name: 'Location 1', area: 'Downtown' },
-    LOC02: { code: 'LOC02', name: 'Location 2', area: 'Central' },
-    LOC03: { code: 'LOC03', name: 'Location 3', area: 'West End' }
+    LOC01: { code: 'LOC01', name: 'Downtown', area: 'Location 1' },
+    LOC02: { code: 'LOC02', name: 'Central West End', area: 'Location 2' },
+    LOC03: { code: 'LOC03', name: 'Clayton', area: 'Location 3' }
   };
   var LOC_KEYS = ['LOC01', 'LOC02', 'LOC03'];
   // Capacities match the dataset generator
