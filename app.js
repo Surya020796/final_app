@@ -94,12 +94,12 @@
       '<h1 class="bighead">' + word('One', 0) + word('Membership.', 1, 'ac') + word('Three', 2) + word('Locations.', 3, 'org') + '</h1>' +
       '<p class="lsub">Book any class, at any gym, with one account. Check in with one tap. Get nudged before you lose your streak.</p>' +
       '<div class="cta"><button class="btn" data-act="go-login">Member login</button><button class="btn sec" data-act="go-signup">Join now</button></div>' +
-      '<div class="lstats"><div class="lstat rv" style="--i:0"><b data-count="' + d.members.length + '">0</b><small>Members</small></div><div class="lstat rv" style="--i:1"><b data-count="' + nCls + '">0</b><small>Classes today</small></div><div class="lstat rv" style="--i:2"><b data-count="' + nBk + '">0</b><small>Bookings</small></div><div class="lstat rv" style="--i:3"><b data-count="3">0</b><small>Locations</small></div></div></section>' +
+      '</section>' +
       '<div class="marq"><div>' + mq + mq + '</div></div>' +
       '<div class="roles">' +
-      '<div class="rcard rv tilt" style="--i:0"><div class="im" style="background-image:url(gym_lift.jpg);background-position:30% center"></div><span class="num">01</span><h3>Member</h3><p>Book classes, track your streak and goals, join and pick a plan.</p><button class="btn" data-act="go-login">Member login</button><button class="btn sec" data-act="go-signup">Create an account</button></div>' +
-      '<div class="rcard rv tilt" style="--i:1"><div class="im" style="background-image:url(gym_racks.jpg)"></div><span class="num">02</span><h3>Front desk</h3><p>See every class as a card, check members in, and remind no-shows with one tap.</p><select id="loginLoc">' + lopts + '</select><button class="btn" data-act="login-staff">Enter as staff</button></div>' +
-      '<div class="rcard rv tilt" style="--i:2"><div class="im" style="background-image:url(gym_floor.jpg);background-position:70% center"></div><span class="num">03</span><h3>Manager</h3><p>See revenue, staff ratings, class popularity and churn risk for all three locations.</p><button class="btn" data-act="login-manager">Enter as manager</button></div></div>' +
+      '<div class="rcard rv tilt" data-act="go-login" style="--i:0"><div class="im" style="background-image:url(gym_lift.jpg);background-position:30% center"></div><span class="num">01</span><h3>Member</h3><p>Book classes, track your streak and goals, join and pick a plan.</p><span class="go">Open member portal &rarr;</span></div>' +
+      '<div class="rcard rv tilt" data-act="login-staff" style="--i:1"><div class="im" style="background-image:url(gym_racks.jpg)"></div><span class="num">02</span><h3>Front desk</h3><p>See every class as a card, check members in, and remind no-shows with one tap.</p><span class="go">Open front desk portal &rarr;</span></div>' +
+      '<div class="rcard rv tilt" data-act="login-manager" style="--i:2"><div class="im" style="background-image:url(gym_floor.jpg);background-position:70% center"></div><span class="num">03</span><h3>Manager</h3><p>See revenue, staff ratings, class popularity and churn risk for all three locations.</p><span class="go">Open manager portal &rarr;</span></div></div>' +
       '<div class="locs3">' + OF.LOC_KEYS.map(function (l, i) { return '<div class="l rv" style="--i:' + i + '"><b>0' + (i + 1) + '</b><div><div style="font-weight:700">' + OF.LOCS[l].name + '</div><span>' + l + ' · same membership, same app</span></div></div>'; }).join('') + '</div></main>' +
       '<div class="foot">Team 4: Sree Kavya, Siddhartha, Surya Sunder, Krishna Vamsi · Saint Louis University, Information Systems.</div>';
   }
@@ -110,9 +110,9 @@
     return '<header class="hdr"><a class="logo" href="#/landing"><i>◎</i>OneFit Connect</a><div class="sp"></div><a class="hbtn" href="#/landing" style="text-decoration:none">Back to prototype</a></header><main>' +
       '<div class="pagehead"><h1>Tutorial: how to try OneFit Connect</h1><p>About 3 minutes. No login or password is needed.</p></div>' +
       '<div class="card"><h3>Quick demo path</h3><ol class="steps">' +
-      '<li><b>Member:</b> press <i>Member login</i> and enter the username <b>M001</b> (Aisha Khan, no password needed). Or press <i>Create an account</i>, choose a plan and pay with the demo card to join as a new member. Then open <i>Book a class</i>, filter to another location and press <b>Book</b>.</li>' +
+      '<li><b>Member:</b> click the <i>Member</i> card and enter the username <b>M001</b> (Aisha Khan, no password needed). Or press <i>Join now</i>, choose a plan and pay with the demo card to join as a new member. Then open <i>Book a class</i>, filter to another location and press <b>Book</b>.</li>' +
       '<li><b>Member:</b> press <b>Book</b> on the same class again. The duplicate booking is blocked.</li>' +
-      '<li><b>Staff:</b> switch role, enter as staff for the class location. Open the class card to see the new booking, then press <b>Check in</b>.</li>' +
+      '<li><b>Staff:</b> click the <i>Front desk</i> card (Downtown is the default location; staff can change it inside the portal if available). Open the class card to see the new booking, then press <b>Check in</b>.</li>' +
       '<li><b>Staff:</b> open <i>Members</i>, press <b>Add new member</b>, then press <b>Send message</b> on a member who has not visited in a while.</li>' +
       '<li><b>Manager:</b> switch role, open <i>Overview</i> for members per location and the most and fewest booked classes, then <i>Revenue</i>, <i>Staff</i>, <i>Add new class</i> (create Zumba or Meditation) and <i>Member churn</i>.</li>' +
       '<li><b>Anyone:</b> press <b>Data feed</b> (bottom right) or open <i>Data flow</i> to see each API call and where the data went.</li></ol></div>' +
@@ -893,7 +893,7 @@
       case 'leave-open': ui.lr = ''; leaveModal(); break;
       case 'leave-pick': ui.lr = v; leaveModal(); break;
       case 'leave-confirm': if (!ui.lr) { toast('Choose a reason so we can improve.', 'warn'); break; } var lr_ = A.leave(session.memberId, ui.lr); ui.modal = null; session = null; try { sessionStorage.removeItem('of_session'); } catch (x) { } tour.on = false; wr('of_tour', tour); go('landing'); toast(lr_.message); break;
-      case 'login-staff': setSession({ role: 'staff', loc: document.getElementById('loginLoc').value }); go('staff/roster'); break;
+      case 'login-staff': setSession({ role: 'staff', loc: OF.LOC_KEYS[0] }); go('staff/roster'); break;
       case 'login-manager': setSession({ role: 'manager' }); go('manager/overview'); break;
       case 'logout': session = null; try { sessionStorage.removeItem('of_session'); } catch (x) { } tour.on = false; wr('of_tour', tour); go('landing'); break;
       case 'loc': ui.loc = v; render(); break;
