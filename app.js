@@ -3,7 +3,7 @@
   'use strict';
   var app = document.getElementById('app'), layer = document.getElementById('layer');
   var CFG = window.ONEFIT_CONFIG || {};
-  var ui = { loc: 'HOME', day: 0, type: 'ALL', sday: 0, rLevel: 'ALL', rLoc: 'ALL', sFilter: 'ALL', bTab: 'up', sType: 'ALL', sview: 'grid', stab: 'att', sqm: '', stLoc: 'LOC01', stF: 'ALL', cLoc: 'LOC01', cLevel: 'High', nt: { name: '', cap: 30, color: '#F97316', icon: 'Zumba', img: 'cls_spin.jpg', desc: '' }, feed: false, modal: null, toast: null, auth: 'login', lu: '', su: { first: '', last: '', email: '', phone: '', home: '' }, plan: 'Standard', pay: { method: 'card', num: '', exp: '', cvv: '', zip: '' }, hTab: 'week', mp: '', sq: '', lr: '', mLoc: 'ALL', mDay: 0, nc: { loc: 'LOC01', day: 0, slot: 'EM', type: 'Yoga', instr: '' } };
+  var ui = { loc: 'HOME', day: 0, type: 'ALL', sday: 0, rLevel: 'ALL', rLoc: 'ALL', sFilter: 'ALL', bTab: 'up', sType: 'ALL', sview: 'grid', stab: 'att', sqm: '', stLoc: 'LOC01', stF: 'ALL', cLoc: 'LOC01', cLevel: 'High', cq: '', nt: { name: '', cap: 30, color: '#F97316', icon: 'Zumba', img: 'cls_spin.jpg', desc: '' }, feed: false, modal: null, toast: null, auth: 'login', lu: '', su: { first: '', last: '', email: '', phone: '', home: '' }, plan: 'Standard', pay: { method: 'card', num: '', exp: '', cvv: '', zip: '' }, hTab: 'week', mp: '', sq: '', lr: '', mLoc: 'ALL', mDay: 0, nc: { loc: 'LOC01', day: 0, slot: 'EM', type: 'Yoga', instr: '' } };
   var session = rd('of_session'), tour = rd('of_tour') || { on: false, i: 0 };
   function rd(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }
   function wr(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -263,7 +263,7 @@
       return '<tr><td>' + MON[dt.getMonth()] + ' ' + dt.getDate() + '</td><td><b>' + x.type + '</b></td><td>' + OF.LOCS[x.loc].name + (x.loc !== m.home ? ' <span class="chip blue">Cross-location</span>' : '') + '</td><td>' + (x.rating ? '<span style="color:#F5A524">' + '★'.repeat(x.rating) + '</span>' : '<span class="muted small">Not rated</span>') + '</td></tr>';
     }).join('') || '<tr><td colspan="4" class="muted">Attended classes will appear here.</td></tr>';
     return pagehead('My activity', 'Your last 30 days: attendance, favorite classes and the locations you use.') +
-      '<div class="grid g4" style="margin-bottom:14px">' + kpi(N, 'Classes attended (30 days)') + kpi(cross, 'At other locations') + kpi(m.ratingN ? m.rating.toFixed(1) : 'None yet', 'Average rating') + kpi(m.lastVisit === OF.ymd(new Date()) ? 'Today' : dAgo(OF.daysBetween(OF.parseYmd(m.lastVisit), new Date())), 'Last visit') + '</div>' +
+      '<div class="grid g4" style="margin-bottom:14px">' + kpi(N, 'Classes attended (30 days)') + kpi(cross, 'Cross-location classes (last 30 days)') + kpi(m.ratingN ? m.rating.toFixed(1) : 'None yet', 'Average rating') + kpi(m.lastVisit === OF.ymd(new Date()) ? 'Today' : dAgo(OF.daysBetween(OF.parseYmd(m.lastVisit), new Date())), 'Last visit') + '</div>' +
       '<div class="grid g3"><div class="card"><h3>Classes per week</h3><div class="cols">' + cols + '</div></div><div class="card"><h3>By class type</h3><div class="hbars">' + bars(tally(function (x) { return x.type; }).slice(0, 5)) + '</div></div><div class="card"><h3>By location</h3><div class="hbars">' + bars(tally(function (x) { return OF.LOCS[x.loc].name; })) + '</div></div></div>' +
       '<div class="card" style="margin-top:14px"><h3>Recent classes</h3><div class="tablewrap"><table><tr><th>Date</th><th>Class</th><th>Location</th><th>Your rating</th></tr>' + rows + '</table></div></div>';
   }
@@ -489,7 +489,7 @@
     }).join('') || '<div class="empty">' + ic('cal') + '<b>No classes match</b></div>';
     var vt = '<div class="vt"><button class="' + (ui.sview === 'grid' ? 'on' : '') + '" data-act="sview" data-v="grid" aria-label="Grid view">' + ic('grid') + '</button><button class="' + (ui.sview === 'list' ? 'on' : '') + '" data-act="sview" data-v="list" aria-label="List view">' + ic('list') + '</button></div>';
     return pageheadBtn('Classes at ' + OF.LOCS[loc].name, 'Every booking from every app lands here. Open a class to check members in, see no-shows and send reminders.', '<button class="btn" data-act="addmember-open">+ Add new member</button>') +
-      '<div class="grid g3" style="margin-bottom:14px">' + kp2('cal', 'b', cl.length, 'Classes (' + dayLabel(ui.sday).toLowerCase() + ')') + kp2('users', 'g', att + '/' + reg, 'Checked in') + kp2('pin', 'p', guests, 'Members visiting from other locations') + '</div>' +
+      '<div class="grid g3" style="margin-bottom:14px">' + kp2('cal', 'b', cl.length, 'Classes (' + dayLabel(ui.sday).toLowerCase() + ')') + kp2('users', 'g', att + '/' + reg, 'Checked in') + kp2('pin', 'p', guests, 'Members visiting from other locations (' + dayLabel(ui.sday).toLowerCase() + ')') + '</div>' +
       '<div class="row between" style="margin-bottom:12px">' + seg('sday', days, ui.sday) + '</div>' +
       '<div class="row between" style="margin:6px 0 8px"><h3 class="sech3">Registrations by class type</h3>' + (ui.sType !== 'ALL' ? '<button class="btn sec sm" data-act="stype" data-v="' + ui.sType + '">Show all types</button>' : '') + '</div><div class="tsw">' + tcards + '</div>' +
       '<div class="row between" style="margin:20px 0 10px"><h2 class="sech2">' + (ui.sday === 0 ? "Today's" : dayLabel(ui.sday)) + ' classes (' + shown.length + ')</h2>' + vt + '</div><div class="scs ' + (ui.sview === 'list' ? 'list' : '') + '">' + cards + '</div>';
@@ -746,7 +746,7 @@
         '<div class="big rd">' + x.high + '<small>members at high churn risk</small></div><div class="stack"><i class="red" style="width:' + x.high / n * 100 + '%"></i><i class="amber" style="width:' + x.med / n * 100 + '%"></i><i class="green" style="width:' + x.low / n * 100 + '%"></i></div>' +
         '<div class="lrow"><span>Medium<b>' + x.med + '</b></span><span>Low<b>' + x.low + '</b></span><span>Members<b>' + x.members + '</b></span></div><span class="open">' + (sel === l ? 'Showing below' : 'Open members') + ' &rsaquo;</span></button>';
     }).join('');
-    var inLoc = all.filter(function (x) { return x.m.home === sel; }), shown = inLoc.filter(function (x) { return lv === 'ALL' || x.r.level === lv; });
+    var inLoc = all.filter(function (x) { return x.m.home === sel; }), cq = (ui.cq || '').trim().toLowerCase(), shown = inLoc.filter(function (x) { return cq ? (x.m.name + ' ' + x.m.id).toLowerCase().indexOf(cq) > -1 : (lv === 'ALL' || x.r.level === lv); });
     var cnt = { High: 0, Medium: 0, Low: 0 }; inLoc.forEach(function (x) { cnt[x.r.level]++; });
     var buckets = [0, 0, 0, 0]; inLoc.forEach(function (x) { buckets[x.r.since < 7 ? 0 : x.r.since < 14 ? 1 : x.r.since < 21 ? 2 : 3]++; });
     var mx = Math.max.apply(null, buckets.concat([1])), bl = ['0-6 days', '7-13 days', '14-20 days', '21+ days'];
@@ -756,11 +756,12 @@
         '<div class="rs"><div class="bar ' + (x.r.level === 'High' ? 'full' : x.r.level === 'Medium' ? 'mid' : '') + '"><i style="width:' + x.r.score + '%"></i></div><small>Risk score ' + x.r.score + ' of 100 &middot; last visit ' + dAgo(x.r.since) + '</small></div>' +
         '<div class="whys">' + (x.r.why.map(function (w) { return '<span class="why">' + esc(w) + '</span>'; }).join('') || '<span class="muted small">No warning signs</span>') + '</div>' +
         (x.r.level === 'Low' ? '' : x.r.contacted ? '<span class="chip green">Messaged this week</span>' : '<button class="btn sm" data-act="outreach" data-m="' + x.m.id + '">Send win-back message</button>') + '</article>';
-    }).join('') || '<div class="card muted">No members at this level.</div>';
+    }).join('') || '<div class="card muted">' + (cq ? 'No member matches your search.' : 'No members at this level.') + '</div>';
     return pagehead('Member churn', 'Pick a location to see how many members are at risk of leaving and why. The score updates after every check-in, cancellation and rating.') +
       '<div class="grid g3" style="margin-bottom:10px">' + kp2('alert', 'r', tot.High, 'High risk, all locations') + kp2('trend', 'y', tot.Medium, 'Medium risk, all locations') + kp2('check', 'g', tot.Low, 'Low risk, all locations') + '</div>' +
       '<h3 class="sech3">Choose a location</h3><div class="grid g3" style="margin-bottom:16px">' + cards + '</div>' +
       '<div class="row between" style="margin-bottom:12px"><h3 class="sech3">' + OF.LOCS[sel].name + ': ' + plural(cnt.High, 'member') + ' at high churn risk</h3>' + seg('cLevel', [['High', 'High (' + cnt.High + ')'], ['Medium', 'Medium (' + cnt.Medium + ')'], ['Low', 'Low (' + cnt.Low + ')'], ['ALL', 'All']], lv) + '</div>' +
+      '<div class="card flat" style="margin-bottom:12px"><div style="max-width:420px">' + '<input type="text" id="cq" data-cq="1" value="' + esc(ui.cq) + '" placeholder="Search member by name or ID" autocomplete="off"></div></div>' +
       '<div class="chg">' + mc + '</div>' +
       '<div class="grid g2" style="margin-top:16px"><div class="card"><h3>Days since last visit (' + OF.LOCS[sel].name + ')</h3><div class="cols">' + cols + '</div></div><div class="card"><h3>Why members cancelled (' + OF.LOCS[sel].name + ')</h3>' + reasonBars(sel) + '</div></div>';
   }
@@ -972,6 +973,7 @@
     if (t.getAttribute('data-pay')) ui.pay[t.getAttribute('data-pay')] = t.value;
     if (t.getAttribute('data-lu')) ui.lu = t.value;
     if (t.getAttribute('data-sq')) { ui.sq = t.value; var pos = t.selectionStart; render(); var n = document.getElementById('sq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { } } }
+    if (t.getAttribute('data-cq')) { ui.cq = t.value; var cp = t.selectionStart; render(); var cn = document.getElementById('cq'); if (cn) { cn.focus(); try { cn.setSelectionRange(cp, cp); } catch (x) { } } }
     if (t.getAttribute('data-nc')) { var nk = t.getAttribute('data-nc'); ui.nc[nk] = nk === 'day' ? +t.value : t.value; if (nk === 'day' || nk === 'loc') render(); }
     if (t.getAttribute('data-nt')) { var tk = t.getAttribute('data-nt'); ui.nt[tk] = t.value; if (tk === 'name') { var pn = document.getElementById('ntpn'); if (pn) pn.textContent = t.value || 'Class name'; } }
     if (t.getAttribute('data-sqm')) { ui.sqm = t.value; var qq = t.value.toLowerCase(); document.querySelectorAll('.modal tr[data-q]').forEach(function (tr) { tr.style.display = tr.getAttribute('data-q').indexOf(qq) > -1 ? '' : 'none'; }); }
