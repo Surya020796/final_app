@@ -3,7 +3,7 @@
   'use strict';
   var app = document.getElementById('app'), layer = document.getElementById('layer');
   var CFG = window.ONEFIT_CONFIG || {};
-  var ui = { loc: 'HOME', day: 0, type: 'ALL', sday: 0, rLevel: 'ALL', rLoc: 'ALL', sFilter: 'ALL', bTab: 'up', sType: 'ALL', sview: 'grid', stab: 'att', sqm: '', stLoc: 'LOC01', stF: 'ALL', cLoc: 'LOC01', cLevel: 'High', cq: '', nt: { name: '', cap: 30, color: '#F97316', icon: 'Zumba', img: 'cls_spin.jpg', desc: '' }, feed: false, modal: null, toast: null, auth: 'login', lu: '', su: { first: '', last: '', email: '', phone: '', home: '' }, plan: 'Standard', pay: { method: 'card', num: '', exp: '', cvv: '', zip: '' }, hTab: 'week', mp: '', sq: '', lr: '', mLoc: 'ALL', mDay: 0, nc: { loc: 'LOC01', day: 0, slot: 'EM', type: 'Yoga', instr: '' } };
+  var ui = { loc: 'HOME', day: 0, type: 'ALL', sday: 0, rLevel: 'ALL', rLoc: 'ALL', sFilter: 'ALL', bTab: 'up', sType: 'ALL', sview: 'grid', stab: 'att', sqm: '', stLoc: 'LOC01', stF: 'ALL', cLoc: 'LOC01', cLevel: 'High', cq: '', mLoc: 'ALL', nt: { name: '', cap: 30, color: '#F97316', icon: 'Zumba', img: 'cls_spin.jpg', desc: '' }, feed: false, modal: null, toast: null, auth: 'login', lu: '', su: { first: '', last: '', email: '', phone: '', home: '' }, plan: 'Standard', pay: { method: 'card', num: '', exp: '', cvv: '', zip: '' }, hTab: 'week', mp: '', sq: '', lr: '', mLoc: 'ALL', mDay: 0, nc: { loc: 'LOC01', day: 0, slot: 'EM', type: 'Yoga', instr: '' } };
   var session = rd('of_session'), tour = rd('of_tour') || { on: false, i: 0 };
   function rd(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }
   function wr(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
@@ -56,7 +56,7 @@
     var d = DB(), who, sub;
     if (role === 'member') { var m = OF.member(session.memberId); who = m.name; sub = 'Member · home ' + OF.LOCS[m.home].name; }
     else if (role === 'staff') { who = 'Front desk'; sub = OF.LOCS[session.loc].name + ' · ' + session.loc; }
-    else { who = 'Manager'; sub = 'All 3 locations'; }
+    else { who = 'Manager'; sub = OF.LOCS[ui.mLoc] ? OF.LOCS[ui.mLoc].name : 'All 3 locations'; }
     var nav = '<nav class="ctabs">' + NAV[role].map(function (n) {
       var bd = role === 'member' && n[0] === 'inbox' && unread(session.memberId) ? '<i class="nb">' + unread(session.memberId) + '</i>' : '';
       return '<a href="#/' + role + '/' + n[0] + '" class="ctab ' + (n[0] === tab ? 'on' : '') + '"><span class="ph g-' + n[0] + '"' + (n[2] ? ' style="background-image:url(' + n[2] + ')"' : '') + '>' + ic(n[3]) + bd + '</span><b>' + n[1] + '</b></a>';
@@ -73,7 +73,12 @@
         (tour.i > 0 ? '<button class="btn sec sm" data-act="tour-prev">Back</button>' : '') +
         '<button class="btn sm" data-act="tour-next">' + (tour.i === total - 1 ? 'Finish' : 'Next') + '</button></div></div></div>';
     }
-    return '<header class="hdr"><a class="logo" href="#/landing"><i>◎</i>OneFit Connect</a><span class="pill">' + role.charAt(0).toUpperCase() + role.slice(1) + '</span><div class="sp"></div>' +
+    var locSel = '', lopt = role === 'staff' ? OF.LOC_KEYS.map(function (l) { return [l, OF.LOCS[l].name]; }) : role === 'manager' ? [['ALL', 'All locations']].concat(OF.LOC_KEYS.map(function (l) { return [l, OF.LOCS[l].name]; })) : [], lcur = role === 'staff' ? session.loc : ui.mLoc;
+    if (lopt.length) {
+      locSel = '<div class="hloc"><div class="lpills" role="tablist" aria-label="Change location">' + lopt.map(function (o) { return '<button role="tab" class="' + (o[0] === lcur ? 'on' : '') + '" data-act="hloc" data-v="' + o[0] + '">' + (o[0] === 'ALL' ? ic('grid') : ic('pin')) + o[1] + '</button>'; }).join('') + '</div>' +
+        '<select class="lsel" data-act="hloc" aria-label="Change location">' + lopt.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === lcur ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
+    }
+    return '<header class="hdr"><a class="logo" href="#/landing"><i>◎</i>OneFit Connect</a><span class="pill">' + role.charAt(0).toUpperCase() + role.slice(1) + '</span><div class="sp"></div>' + locSel +
       '<div class="who"><b>' + esc(who) + '</b>' + esc(sub) + '</div>' +
       '<button class="hbtn" data-act="tour-start">Tour</button><a class="hbtn" href="#/tutorial" style="text-decoration:none">Tutorial</a><button class="hbtn" data-act="logout">Switch role</button></header>' +
       nav + '<main>' + body + '</main>' +
@@ -589,9 +594,10 @@
     return DB().staff.map(function (s) { var wk = DB().classes.filter(function (c) { return c.loc === s.loc && c.instructor === s.name && OF.daysBetween(now, OF.parseYmd(c.date)) < 7; }).length; return { s: s, wk: wk }; });
   }
   function perf(r) { return r >= 4.6 ? ['green', 'Top performer'] : r >= 4.2 ? ['blue', 'Doing well'] : r >= 4.0 ? ['amber', 'Average'] : ['red', 'Needs improvement']; }
-  function typeBookings() {
+  function typeBookings(only) {
     var byT = {}; Object.keys(OF.CLASSES).forEach(function (t) { byT[t] = { t: t, n: 0, cap: 0, classes: 0, loc: { LOC01: 0, LOC02: 0, LOC03: 0 }, rev: 0 }; });
     DB().classes.forEach(function (c) {
+      if (only && c.loc !== only) return;
       var x = byT[c.type]; if (!x) return; var bs = OF.classBookings(c.id, OF.CONF);
       x.n += bs.length; x.cap += c.cap; x.classes++; x.loc[c.loc] += bs.length;
       bs.forEach(function (b) { var m = OF.member(b.memberId), p = m ? planOf(m) : OF.PLANS.Standard; x.rev += p.price / (p.limit || 12); });
@@ -603,23 +609,25 @@
     var w = weekStats(), d = DB(), L = locInfo(), rl = riskList(), high = rl.filter(function (x) { return x.r.level === 'High'; }).length;
     var util = Math.round(w.taken / w.cap * 1000) / 10, mrr = 0, act = OF.activeMembers(); act.forEach(function (m) { mrr += planOf(m).price; });
     var avgR = d.staff.reduce(function (a, s) { return a + s.rating; }, 0) / d.staff.length;
-    var rank = typeBookings(), sched = rank.filter(function (x) { return x.classes > 0; }), top = sched[0], low = sched[sched.length - 1], mx = (top && top.n) || 1;
+    var ml = OF.LOCS[ui.mLoc] ? ui.mLoc : '', rank = typeBookings(ml), sched = rank.filter(function (x) { return x.classes > 0; }), top = sched[0], low = sched[sched.length - 1], mx = (top && top.n) || 1;
     var rankH = rank.map(function (x) {
       var lbl = x.classes === 0 ? '<span class="chip gray">Not scheduled yet</span>' : (top && x.t === top.t) ? '<span class="chip green">Most booked</span>' : (low && x.t === low.t) ? '<span class="chip red">Fewest bookings</span>' : '';
       return '<div class="rk"><div class="rkh">' + tileIc(x.t) + '<b>' + x.t + '</b>' + lbl + '</div><div class="rkb"><div class="t"><i style="width:' + Math.round(x.n / mx * 100) + '%;background:' + typeCol(x.t) + '"></i></div><b>' + x.n + '</b></div><small class="muted">' + plural(x.classes, 'class') + ' this week &middot; ' + (x.cap ? Math.round(x.n / x.cap * 100) : 0) + '% full</small></div>';
     }).join('');
+    var nMem = act.length, bToday = w.today;
+    if (ml) { var lx = L[ml], ss = d.staff.filter(function (q) { return q.loc === ml; }); nMem = lx.members; mrr = lx.rev; util = lx.cap ? Math.round(lx.taken / lx.cap * 1000) / 10 : 0; bToday = lx.today; high = lx.high; avgR = ss.length ? ss.reduce(function (a, q) { return a + q.rating; }, 0) / ss.length : avgR; }
     var hm = 0; rank.forEach(function (x) { OF.LOC_KEYS.forEach(function (l) { hm = Math.max(hm, x.loc[l]); }); });
     var heat = rank.map(function (x) {
       return '<tr><td><b>' + x.t + '</b></td>' + OF.LOC_KEYS.map(function (l) { var v = x.loc[l]; return '<td class="hc" style="background:rgba(47,111,219,' + (hm ? (0.06 + v / hm * 0.5).toFixed(2) : 0) + ')">' + v + '</td>'; }).join('') + '<td class="hc"><b>' + x.n + '</b></td></tr>';
     }).join('');
-    var lcards = OF.LOC_KEYS.map(function (l) {
+    var lcards = OF.LOC_KEYS.filter(function (l) { return !ml || l === ml; }).map(function (l) {
       var x = L[l], u = x.cap ? Math.round(x.taken / x.cap * 100) : 0;
       return '<div class="card lcard"><div class="lhd"><span class="pin">' + ic('pin') + '</span><div><b>' + OF.LOCS[l].name + '</b><small>' + OF.LOCS[l].area + '</small></div></div><div class="big">' + x.members + '<small>members</small></div>' +
         '<div class="lrow"><span>Seat utilization<b>' + u + '%</b></span><span>Bookings today<b>' + x.today + '</b></span><span>High churn risk<b class="rd">' + x.high + '</b></span></div></div>';
     }).join('');
-    return pagehead('Overview', 'Live numbers for all three locations, calculated from the shared records.') +
-      '<div class="grid g3" style="margin-bottom:14px">' + kp2('users', 'b', act.length, 'Active members') + kp2('dollar', 'g', money(mrr), 'Monthly membership revenue') + kp2('trend', 'p', util + '%', 'Seat utilization (7 days)') +
-      kp2('cal', 'y', w.today, 'Bookings today') + kp2('alert', 'r', high, 'Members at high churn risk') + kp2('star', 'y', avgR.toFixed(1) + ' / 5', 'Average staff rating') + '</div>' +
+    return pagehead('Overview', ml ? 'Live numbers for ' + OF.LOCS[ml].name + ', calculated from the shared records. Use the Location menu at the top to switch.' : 'Live numbers for all three locations, calculated from the shared records. Use the Location menu at the top to focus on one.') +
+      '<div class="grid g3" style="margin-bottom:14px">' + kp2('users', 'b', nMem, 'Active members') + kp2('dollar', 'g', money(mrr), 'Monthly membership revenue') + kp2('trend', 'p', util + '%', 'Seat utilization (7 days)') +
+      kp2('cal', 'y', bToday, 'Bookings today') + kp2('alert', 'r', high, 'Members at high churn risk') + kp2('star', 'y', avgR.toFixed(1) + ' / 5', 'Average staff rating') + '</div>' +
       '<h3 class="sech3">Members by location</h3><div class="grid g3" style="margin-bottom:16px">' + lcards + '</div>' +
       '<div class="grid g2" style="align-items:start"><div class="card"><div class="row between"><h3>Class popularity (next 7 days)</h3></div><p class="muted small" style="margin:0 0 6px">Which class types get the most and the fewest bookings.</p>' + rankH + '</div>' +
       '<div class="card"><h3>Bookings by class type and location</h3><p class="muted small" style="margin:0 0 8px">Darker cells mean more bookings.</p><div class="tablewrap"><table class="heat"><tr><th>Class</th>' + OF.LOC_KEYS.map(function (l) { return '<th>' + OF.LOCS[l].name + '</th>'; }).join('') + '<th>Total</th></tr>' + heat + '</table></div></div></div>' +
@@ -898,6 +906,7 @@
       case 'login-manager': setSession({ role: 'manager' }); go('manager/overview'); break;
       case 'logout': session = null; try { sessionStorage.removeItem('of_session'); } catch (x) { } tour.on = false; wr('of_tour', tour); go('landing'); break;
       case 'loc': ui.loc = v; render(); break;
+      case 'hloc': applyLoc(v); break;
       case 'day': ui.day = +v; render(); break;
       case 'sday': ui.sday = +v; render(); break;
       case 'rLevel': ui.rLevel = v; render(); break;
@@ -954,9 +963,15 @@
       case 'tour-end': tour.on = false; wr('of_tour', tour); render(); break;
     }
   });
+  function applyLoc(v) {
+    if (session && session.role === 'staff') { session.loc = v; setSession(session); ui.stType = 'ALL'; }
+    else if (session && session.role === 'manager') { ui.mLoc = v; if (v !== 'ALL') { ui.cLoc = v; ui.stLoc = v; } }
+    render();
+  }
   function mcid(el) { var m = el.closest('.modal'); return m ? m.getAttribute('data-cid') : null; }
   document.addEventListener('change', function (e) {
     var t = e.target; if (!t.getAttribute) return;
+    if (t.getAttribute('data-act') === 'hloc') { applyLoc(t.value); return; }
     if (t.getAttribute('data-act') === 'dayp') { ui.day = +t.value; render(); return; }
     if (t.getAttribute('data-act') === 'selns') { document.querySelectorAll('.modal .ck[data-ns="1"]').forEach(function (x) { x.checked = t.checked; }); return; }
     if (t.getAttribute('data-cost')) { after(OF.api.setCosts(t.getAttribute('data-cost'), t.value)); return; }
